@@ -50,62 +50,20 @@ h1 span{color:var(--pink)}
 .lyric{margin-top:12px;background:#fff3bf;color:#4d3800;border:2px solid #ffd43b;border-radius:14px;padding:10px 14px;font-weight:900;font-size:18px;text-align:center;min-height:52px;display:flex;align-items:center;justify-content:center}
 @media(prefers-color-scheme:dark){.lyric{background:#3a2f10;color:#ffe98a;border-color:#6b5a12}}
 
-/* PLAY BAR — Play lives at the TOP of the player, right above the falling notes */
-.playbar{margin-top:12px;background:#1d1747;border-radius:18px;padding:10px;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
-.playbar .btn-play{flex:2 1 240px;min-height:72px;font-size:26px;font-family:"Fredoka",sans-serif;letter-spacing:.01em;border-radius:14px;box-shadow:0 6px 0 rgba(0,0,0,.28)}
-.playbar .btn-play:active{transform:scale(.98)}
-.playbar .btn-ghost{background:#fff;flex:0 1 auto;min-height:72px;border-radius:14px;font-size:16px}
-.playbar .btn-sound{background:#ffb800;color:#241a00;flex:0 1 auto;min-height:72px;border:none;border-radius:14px;font-weight:900;font-size:16px;padding:13px 18px}
-.sound-note{flex:1 1 100%;color:#d9d4ff;font-weight:800;font-size:13.5px;line-height:1.4;padding:2px 6px 4px}
-.sound-note strong{color:#fff}
+/* No top play bar anymore — Play lives in the bottom dock, left of Stop.
+   Test Sound moved into the Speed panel. */
+.btn-sound{background:#ffb800;color:#241a00;border:none;border-radius:14px;font-weight:900;font-size:16px;padding:13px 18px}
+.dock-play{background:var(--pink)}
 
 /* LAYOUT — stacked in portrait, song list becomes a left sidebar in landscape */
 .layout{display:block}
 .sidebar{min-width:0}
 
-/* ===== LANDSCAPE / HORIZONTAL — the main way this is used (iPad sideways on the stand) ===== */
-@media (orientation:landscape){
-  .wrap{max-width:1400px;padding:10px 14px 22px}
-  h1{font-size:34px;margin:2px 0 4px}
-  .sub{font-size:14.5px;max-width:760px}
-  .badge{padding:9px 13px;font-size:13px}
-  .steps{margin:10px 0 2px;gap:8px}
-  .step{padding:8px 11px;border-radius:14px}
-  .step-num{width:30px;height:30px;flex-basis:30px;font-size:16px}
-  .step b{font-size:13.5px}
-  .step span{font-size:12px}
-  .filters{margin:10px 0 8px}
-  .now{padding:12px}
-  .stage{margin-top:10px}
-  canvas{height:min(420px,50vh)}
-  .keyboard{height:158px}
-  .bkey{height:94px}
-  .nowplay{min-height:50px;padding:5px 16px}
-  .nowplay .big{font-size:40px}
-  .controls{margin-top:10px}
-  .transport-dock{margin-top:10px}
-}
-/* Wide landscape (iPad landscape and up): sidebar + stage side by side, stage gets the width */
-@media (orientation:landscape) and (min-width:900px){
-  .layout{display:grid;grid-template-columns:292px minmax(0,1fr);gap:16px;align-items:start;margin-top:4px}
-  .sidebar{position:sticky;top:10px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow-y:auto;padding-right:4px;scrollbar-width:thin}
-  .sidebar .filters{margin-top:2px}
-  .sidebar .songs{flex-direction:column;flex-wrap:nowrap;margin-bottom:4px}
-  .sidebar .song{flex:none;width:100%;padding:11px 12px}
-  .now{margin-top:0}
-}
-/* Short landscape (phone sideways / split view): trim the header so the stage is on screen */
-@media (orientation:landscape) and (max-height:620px){
-  .steps{display:none}
-  .sub{display:none}
-  h1{font-size:28px}
-  canvas{height:min(300px,46vh)}
-  .keyboard{height:128px}
-  .bkey{height:78px}
-  .nowplay{min-height:46px}
-  .nowplay .big{font-size:34px}
-  .playbar .btn-play,.playbar .btn-ghost,.playbar .btn-sound{min-height:60px}
-}
+/* Landscape rules live at the END of this stylesheet (after every base rule).
+   They used to sit here, mid-file — and every base rule defined below with equal
+   specificity (canvas height, .nowplay, .keyboard, .zoomnote, .stats, dock
+   buttons…) silently overrode them, so the landscape trims never took effect
+   and the keyboard fell below the fold. Do not move them back up. */
 
 /* STAGE — built to be read from the piano bench */
 .stage{margin-top:14px;background:#120e2e;border-radius:22px;overflow:hidden;border:4px solid #0a0720;position:relative}
@@ -122,6 +80,11 @@ canvas{display:block;width:100%;height:460px}
 .nowplay.waiting .continueBtn{display:inline-flex}
 .hitline{height:8px;background:linear-gradient(90deg,var(--pink),var(--yellow),var(--teal),var(--blue))}
 .zoomnote{background:#1b1542;color:#d9d4ff;font-weight:800;font-size:13px;padding:8px 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.handguide{background:#2a2160;color:#e9e5ff;font-weight:800;font-size:14px;padding:9px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;line-height:1.45}
+.handguide b{color:#fff}
+.handpill{background:var(--pink);color:#fff;border-radius:999px;padding:5px 12px;font-weight:900;font-size:13px;letter-spacing:.04em;white-space:nowrap}
+.wkey .fing{position:absolute;top:9px;left:50%;transform:translateX(-50%);z-index:3;width:27px;height:27px;border-radius:50%;background:var(--purple);color:#fff;font-family:"Fredoka",sans-serif;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.wkey .fing.thumb{background:var(--pink)}
 .keyboard{position:relative;height:190px;background:#17122f;display:flex;user-select:none;touch-action:manipulation}
 .wkey{flex:1;background:linear-gradient(180deg,#fff,#e6e2ff);border-right:2px solid #b9b1e6;border-bottom:8px solid #a79ede;border-radius:0 0 12px 12px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12px;font-weight:900;color:#2a2160;cursor:pointer;min-height:48px}
 .wkey .nm{font-family:"Fredoka",sans-serif;font-size:clamp(20px,3.4vw,30px);line-height:1}
@@ -175,6 +138,72 @@ input[type=range]{width:100%;accent-color:var(--purple);height:38px}
 .dock-speed .lbl{font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:900;color:#5d5790}
 .tip{margin-top:14px;color:var(--muted);font-weight:700;font-size:14px;line-height:1.55;text-align:center}
 .stars{font-size:30px;letter-spacing:8px;color:var(--yellow)}
+
+/* ===== LANDSCAPE / HORIZONTAL — the main way this is used (iPad sideways on the stand) =====
+   These rules MUST stay at the end of the stylesheet: the base component rules
+   above share their specificity, so only source order lets these trims win.
+   ONE-SCREEN FIT: canvas + gold NOW PLAY band + hand guide + full keyboard +
+   transport dock must all be visible at once, no scrolling. The canvas height
+   is what's left of the viewport after the fixed chrome around it:
+     wrap padding 16 + header 21 + card border/padding 20 + title row 23
+     + lyric 34 + stage margin/border 14 + gold band 50 + hitline 6
+     + hand guide 44 + keyboard 118 + dock 80  =  426px of fixed chrome.
+   The calc subtracts 448px, leaving ~22px of slack for the hand-guide text
+   wrapping a line taller than budgeted. */
+@media (orientation:landscape){
+  .wrap{max-width:1400px;padding:6px 12px 10px}
+  .top{align-items:center}
+  h1{font-size:22px;margin:0}
+  .sub{display:none}            /* hides the sound-is-ON notice paragraph too */
+  .badge{display:none}
+  .steps{display:none}
+  /* NO white sidebar on the left: stage + keyboard get the FULL width.
+     The song list moves BELOW the player. */
+  .layout{display:flex;flex-direction:column}
+  .now{order:1;padding:8px 12px}
+  .sidebar{order:2;margin-top:16px}
+  .sidebar .filters{margin-top:2px}
+  /* Song title card collapses to ONE compact line */
+  .now-head{flex-wrap:nowrap}
+  .now-title{font-size:18px;display:inline-block}
+  .now-artist{display:none}
+  .pill{padding:4px 9px;font-size:11px}
+  .lyric{min-height:28px;font-size:14px;padding:4px 10px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-align:center;line-height:20px}
+  .stage{margin-top:6px}
+  .stage canvas{height:max(150px,calc(100vh - 448px));height:max(150px,calc(100dvh - 448px))}
+  .nowplay{min-height:40px;padding:4px 14px}
+  .nowplay .big{font-size:28px}
+  .nowplay .nextup{font-size:12px}
+  .hitline{height:6px}
+  .zoomnote{display:none}       /* helper text — keyboard labels carry the info */
+  .handguide{padding:5px 12px;font-size:12.5px;gap:8px;line-height:1.35}
+  .handguide .handpill{font-size:12px;padding:4px 10px}
+  .keyboard{height:118px}
+  .bkey{height:72px}
+  .progress{display:none}
+  .stats{display:none}
+  .controls{margin-top:10px}
+  .transport-dock{margin-top:8px;padding:8px}
+  .transport-dock button{min-height:56px;padding:6px 10px}
+  .transport-dock button .ic{font-size:22px}
+  .transport-dock button .wd{font-size:13px}
+  .dock-speed .pct{font-size:26px}
+}
+/* Short landscape (phone sideways / split view): trim harder so it still fits one screen.
+   Fixed chrome here: 16 wrap + 19 header + 20 card + 23 title + 0 lyric (hidden)
+   + 14 stage + 48 gold band + 6 hitline + 40 hand guide + 104 keyboard + 74 dock
+   = 364px; calc subtracts 384px for the same wrap slack. */
+@media (orientation:landscape) and (max-height:620px){
+  h1{font-size:20px}
+  .lyric{display:none}
+  .stage canvas{height:max(120px,calc(100vh - 384px));height:max(120px,calc(100dvh - 384px))}
+  .keyboard{height:104px}
+  .bkey{height:64px}
+  .nowplay .big{font-size:26px}
+  .handguide{font-size:12px;padding:4px 10px}
+  .transport-dock button{min-height:50px}
+  .transport-dock button .ic{font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -189,7 +218,7 @@ input[type=range]{width:100%;accent-color:var(--purple);height:38px}
 
   <div class="steps">
     <div class="step"><div class="step-num">1</div><div><b>Pick a song</b><span>Choose below — the keyboard zooms to just the keys that song uses.</span></div></div>
-    <div class="step"><div class="step-num">2</div><div><b>Press Play up top &amp; listen</b><span>Big notes fall, each one plays out loud as it lands, and the yellow bar shouts its name.</span></div></div>
+    <div class="step"><div class="step-num">2</div><div><b>Press Play &amp; listen</b><span>Big notes fall, each one plays out loud as it lands, and the yellow bar shouts its name.</span></div></div>
     <div class="step"><div class="step-num">3</div><div><b>Play it on your piano</b><span>Find that same letter on your real keys (check your stickers!) and play it.</span></div></div>
   </div>
 
@@ -219,13 +248,6 @@ input[type=range]{width:100%;accent-color:var(--purple);height:38px}
     </div>
     <div class="lyric" id="lyric">Press PLAY — then play each glowing note on your real piano ♪</div>
 
-    <div class="playbar" aria-label="Play controls">
-      <button class="btn btn-play" id="playBtn">▶ &nbsp;Play Song</button>
-      <button class="btn btn-sound" id="testSoundBtn">🔊 &nbsp;Test Sound</button>
-      <button class="btn btn-ghost" id="restartBtn">↺ Restart</button>
-      <div class="sound-note"><strong>Sound is ON:</strong> the iPad plays every note out loud as it lands — hear it, then play it on your piano. No sound? Check the iPad volume buttons and the little mute switch in Control Center, then tap <strong>Test Sound</strong>.</div>
-    </div>
-
     <div class="stage" id="stage">
       <canvas id="canvas" width="1100" height="460"></canvas>
       <div class="nowplay" id="nowPlay">
@@ -238,10 +260,12 @@ input[type=range]{width:100%;accent-color:var(--purple);height:38px}
       </div>
       <div class="hitline"></div>
       <div class="zoomnote"><span id="zoomText">Zoomed to the keys this song uses — so the right keys are BIG and easy to find.</span><span id="mcNote">★ Middle C (C4) is marked on the screen, just like at lessons</span></div>
+      <div class="handguide" id="handGuide"></div>
       <div class="keyboard" id="keyboard"></div>
     </div>
 
     <div class="transport-dock" id="transportDock" aria-label="Big play controls">
+      <button class="dock-play" id="playBtn"><span class="ic">▶</span><span class="wd">PLAY</span></button>
       <button class="dock-stop" id="dockStop"><span class="ic">■</span><span class="wd">STOP</span></button>
       <button class="dock-start" id="dockStart"><span class="ic">⏮</span><span class="wd">START OVER</span></button>
       <button class="dock-back" id="dockBack"><span class="ic">⏪</span><span class="wd">BACK 4 NOTES</span></button>
@@ -274,6 +298,7 @@ input[type=range]{width:100%;accent-color:var(--purple);height:38px}
         </div>
         <input type="range" id="speedRange" min="25" max="110" value="60" aria-label="Song speed">
         <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--muted);font-size:13px"><span>Super slow</span><span id="speedLabel">60% speed</span><span>Full speed</span></div>
+        <button class="btn-sound" id="testSoundBtn" style="width:100%;margin-top:12px">🔊 &nbsp;Test Sound — check the volume first</button>
         <p style="margin:12px 0 0;font-weight:700;color:var(--muted);font-size:14px;line-height:1.5">For Finley &amp; Georgia: start on <strong>Turtle + Wait for Me</strong>. When a song feels easy, speed it up a little — and try Follow Along.</p>
         <p style="margin:10px 0 0;font-weight:700;color:var(--muted);font-size:14px;line-height:1.5">Yes, the iPad <strong>plays every note out loud</strong> as it lands, so you hear the song while you follow along — and tapping any screen key plays that note too, so you can check what it should sound like. The real playing is still you, on your piano.</p>
       </div>
@@ -342,6 +367,11 @@ function buildKeyboard(song){
     d.addEventListener('pointerdown',e=>{e.preventDefault(); demoKey(b.m);});
     kb.appendChild(d);
   });
+  // Finger-number badges on the five starting (home position) keys
+  for(let i=0;i<5;i++){
+    const pm=WMIDI[WIDX[curPosStart]+i], el=keyEl(pm);
+    if(el){ const s=document.createElement('span'); const f=posFinger(i); s.className='fing'+(f===1?' thumb':''); s.textContent=f; el.appendChild(s); }
+  }
   document.getElementById('rangeBadge').textContent='Keys shown: '+plainName(lo)+' – '+plainName(hi);
   document.getElementById('zoomText').textContent='Zoomed in: the keys shown are '+plainName(lo)+' to '+plainName(hi)+' — shown BIG so they are easy to find. Find the same letters on your real piano.';
   document.getElementById('mcNote').textContent = curWhite.indexOf(60)>=0 ? '★ Middle C (C4) is marked on the screen, just like at lessons' : 'Middle C (C4) is outside these keys — ask where it is at your next lesson';
@@ -351,6 +381,25 @@ function keyCenter(m){
   const b=curBlacks.find(x=>x.m===m); if(b) return (b.after+1)/curWhite.length; return 0.5;
 }
 function keyEl(m){return kb.querySelector('[data-midi="'+m+'"]')}
+
+// ---- Fingering (Faber-style): thumb = 1 … pinky = 5, five-finger positions ----
+// WIDX[m] = how many white keys sit below midi m; WMIDI[i] = midi of white key #i.
+const WIDX=[], WMIDI=[];
+for(let m=0;m<128;m++){ if(!isBlack(m)){ WIDX[m]=WMIDI.length; WMIDI.push(m); } else { WIDX[m]=WIDX[m-1]; } }
+let curHand='R', curPosStart=60;
+function computeFingering(song){
+  const hi=Math.max.apply(null, noteObjs.map(n=>n.midi));
+  curHand = hi<60 ? 'L' : 'R';           // songs living below Middle C are left-hand songs
+  const zr=zoomRange(song);
+  let t=WIDX[zr.lo];                      // hand position starts at the lowest key shown
+  curPosStart=WMIDI[t];
+  noteObjs.forEach(n=>{
+    const w=WIDX[n.midi];
+    if(w<t) t=w; else if(w>t+4) t=w-4;    // shift the whole hand when a note steps outside the five-finger home
+    n.finger = curHand==='R' ? (w-t+1) : (t+4-w+1);
+  });
+}
+function posFinger(i){ return curHand==='R' ? i+1 : 5-i; }  // finger resting on position key i (0 = lowest)
 
 // ---- Audio: the iPad PLAYS every note out loud (Web Audio, unlocked by a tap — iPad rule) ----
 let ctx=null;
@@ -373,11 +422,15 @@ let triggered=new Set(), hitCount=0, waiting=null, totalBeats=0, noteObjs=[], cu
 const PHRASE=4;
 
 function loadSong(song){
-  currentSong=song; playing=false; document.getElementById('playBtn').innerHTML='▶ &nbsp;Play Song';
+  currentSong=song; playing=false; setPlayBtn(false);
   noteObjs=[]; let b=0;
   song.notes.forEach((n,i)=>{ noteObjs.push({midi:midiOf(n[0]), start:b, dur:n[1], lyric:n[2], idx:i}); b+=n[1]; });
   totalBeats=b; triggered=new Set(); hitCount=0; currentBeat=-2.5; waiting=null; currentNote=null;
+  computeFingering(song);
   buildKeyboard(song);
+  const posNames=[]; for(let i=0;i<5;i++) posNames.push(plainName(WMIDI[WIDX[curPosStart]+i]));
+  const thumbMidi = curHand==='R' ? curPosStart : WMIDI[WIDX[curPosStart]+4];
+  document.getElementById('handGuide').innerHTML='<span class="handpill">'+(curHand==='R'?'RIGHT HAND':'LEFT HAND')+'</span><span>Put your <b>thumb (finger 1)</b> on <b>'+plainName(thumbMidi)+'</b> — fingers <b>1 · 2 · 3 · 4 · 5</b> rest on '+posNames.join(' · ')+'. The number on each falling note is the finger to play it with!</span>';
   document.getElementById('nowTitle').textContent=song.title;
   document.getElementById('nowArtist').textContent=song.artist+' • Simplified learning version';
   document.getElementById('diffBadge').textContent=song.diff;
@@ -393,11 +446,11 @@ function setNowPlay(note, phraseNotes){
   bar.classList.toggle('waiting', !!waiting);
   if(phraseNotes && phraseNotes.length){
     label.textContent='Your turn — play this phrase on your piano';
-    big.textContent=phraseNotes.map(n=>plainName(n.midi)).join('  →  ');
+    big.textContent=phraseNotes.map(n=>plainName(n.midi)+' ('+n.finger+')').join('  →  ');
     next.textContent='Play those '+phraseNotes.length+' notes, then tap anywhere to continue';
   } else if(note){
     label.textContent= waiting ? 'Your turn — play this note on your piano' : 'Now play on your piano';
-    big.textContent=plainName(note.midi);
+    big.textContent=plainName(note.midi)+' — finger '+note.finger;
     const nx=noteObjs[note.idx+1], nx2=noteObjs[note.idx+2];
     next.innerHTML='Next up:<br>'+(nx?plainName(nx.midi):'—')+(nx2?' &nbsp;then&nbsp; '+plainName(nx2.midi):'');
   } else {
@@ -453,6 +506,7 @@ function draw(){
     c.fillStyle='#ffffff'; c.strokeStyle='rgba(0,0,0,.45)'; c.lineWidth=4; c.font='900 26px Fredoka, Nunito, sans-serif'; c.textAlign='center';
     const label=plainName(n.midi);
     c.strokeText(label,cx,y+h/2+9); c.fillText(label,cx,y+h/2+9);
+    if(n.finger){ c.beginPath(); c.arc(cx,y+18,13,0,Math.PI*2); c.fillStyle='#ffffff'; c.fill(); c.fillStyle='#1d1747'; c.font='900 17px Nunito, sans-serif'; c.fillText(n.finger,cx,y+24); }
   });
   const cur=[].concat(noteObjs).reverse().find(n=>currentBeat>=n.start&&currentBeat<n.start+n.dur+0.5);
   if(cur&&playing){
@@ -488,7 +542,7 @@ function continueFromWait(){
   document.getElementById('nowPlay').classList.remove('waiting');
   updateStats();
   if(hitCount>=noteObjs.length && waitMode==='note'){
-    playing=false; document.getElementById('playBtn').innerHTML='▶ &nbsp;Play Song';
+    playing=false; setPlayBtn(false);
     document.getElementById('finish').classList.add('show');
     document.getElementById('lyric').textContent='You finished “'+currentSong.title+'” — great playing!';
   }
@@ -503,7 +557,7 @@ function loop(ts){
     currentBeat+=dt*(currentSong.bpm/60)*speed;
     noteObjs.forEach(n=>{ if(!triggered.has(n.idx)&&currentBeat>=n.start){ triggered.add(n.idx); onNoteLands(n); } });
     if(currentBeat>totalBeats+1.5){
-      playing=false; document.getElementById('playBtn').innerHTML='▶ &nbsp;Play Song';
+      playing=false; setPlayBtn(false);
       document.getElementById('finish').classList.add('show');
       document.getElementById('lyric').textContent='You finished “'+currentSong.title+'” — great playing!';
       setNowPlay(null,null);
@@ -515,13 +569,15 @@ function loop(ts){
 }
 requestAnimationFrame(loop);
 
-// Controls
+// Controls — Play lives in the bottom dock, left of Stop
+function setPlayBtn(on){ const b=document.getElementById('playBtn'); if(!b) return; const ic=b.querySelector('.ic'), wd=b.querySelector('.wd'); if(ic) ic.textContent= on?'❚❚':'▶'; if(wd) wd.textContent= on?'PAUSE':'PLAY'; }
+function startOver(){ ensureAudio(); resetSong(); playing=true; setPlayBtn(true); }
 document.getElementById('playBtn').onclick=()=>{
   ensureAudio();
-  if(playing){ playing=false; document.getElementById('playBtn').innerHTML='▶ &nbsp;Play Song'; }
+  if(playing){ playing=false; setPlayBtn(false); }
   else{
     if(currentBeat>=totalBeats){ resetSong(); }
-    playing=true; document.getElementById('playBtn').innerHTML='❚❚ &nbsp;Pause';
+    playing=true; setPlayBtn(true);
   }
 };
 // Test Sound: plays Middle C – E – G so the girls can check iPad volume before starting
@@ -531,19 +587,18 @@ document.getElementById('testSoundBtn').onclick=(e)=>{
   document.getElementById('lyric').textContent='🔊 Hear that? C – E – G – C! Sound works — now press PLAY ♪';
 };
 function resetSong(){ currentBeat=-2.5; triggered=new Set(); hitCount=0; waiting=null; currentNote=null; clearNext(); document.getElementById('finish').classList.remove('show'); setNowPlay(null,null); updateStats(); }
-document.getElementById('restartBtn').onclick=()=>{ ensureAudio(); resetSong(); playing=true; document.getElementById('playBtn').innerHTML='❚❚ &nbsp;Pause'; };
-document.getElementById('againBtn').onclick=()=>document.getElementById('restartBtn').click();
+document.getElementById('againBtn').onclick=()=>startOver();
 
 // ---- BIG transport dock ----
 function stopPlayback(){
   playing=false; waiting=null; clearNext();
-  document.getElementById('playBtn').innerHTML='▶ &nbsp;Play Song';
+  setPlayBtn(false);
   document.getElementById('nowPlay').classList.remove('waiting');
   if(currentNote) setNowPlay(currentNote,null);
   updateStats();
 }
 document.getElementById('dockStop').onclick=()=>stopPlayback();
-document.getElementById('dockStart').onclick=()=>{ ensureAudio(); resetSong(); playing=true; document.getElementById('playBtn').innerHTML='❚❚ &nbsp;Pause'; };
+document.getElementById('dockStart').onclick=()=>startOver();
 document.getElementById('dockBack').onclick=()=>{
   if(!noteObjs.length) return;
   // Find the last note that has started, then jump back 4 notes from it

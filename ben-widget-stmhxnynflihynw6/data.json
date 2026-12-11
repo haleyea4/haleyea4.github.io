@@ -1,26 +1,22 @@
 {
-  "updatedAt": "2026-12-11T14:55:56.804760-06:00",
-  "updatedLabel": "2:55 PM",
+  "updatedAt": "2026-12-11T17:55:52.796200-06:00",
+  "updatedLabel": "5:55 PM",
   "dayLabel": "Friday, Dec 11",
   "nextEvent": {
-    "title": "Finley goes home with Hayden",
-    "time": "2:30 PM",
-    "location": ""
+    "title": "Finley Volleyball Practice",
+    "time": "6:00 PM",
+    "location": "1United"
   },
   "moreEvents": [
     {
-      "time": "2:30 PM",
-      "title": "Pick up Georgia from school"
-    },
-    {
       "time": "6:00 PM",
-      "title": "Finley Volleyball Practice"
+      "title": "Lacy \u2014 Jenna's party"
     }
   ],
   "weather": {
-    "now": 69,
+    "now": 62,
     "cond": "Clear",
-    "high": 69,
+    "high": 70,
     "low": 41
   }
 }

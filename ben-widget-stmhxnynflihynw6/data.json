@@ -1,0 +1,26 @@
+{
+  "updatedAt": "2026-12-11T14:48:54.648051-06:00",
+  "updatedLabel": "2:48 PM",
+  "dayLabel": "Friday, Dec 11",
+  "nextEvent": {
+    "title": "Finley goes home with Hayden",
+    "time": "2:30 PM",
+    "location": ""
+  },
+  "moreEvents": [
+    {
+      "time": "2:30 PM",
+      "title": "Pick up Georgia from school"
+    },
+    {
+      "time": "6:00 PM",
+      "title": "Finley Volleyball Practice"
+    }
+  ],
+  "weather": {
+    "now": 69,
+    "cond": "Clear",
+    "high": 69,
+    "low": 41
+  }
+}

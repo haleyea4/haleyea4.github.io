@@ -73,6 +73,7 @@ canvas{display:block;width:100%;height:460px}
 .nowplay .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:900;opacity:.75}
 .nowplay .big{font-family:"Fredoka",sans-serif;font-size:clamp(30px,5vw,44px);line-height:.95;letter-spacing:-.01em}
 .nowplay .nextup{font-weight:900;font-size:14px;text-align:right;line-height:1.3}
+.soundstate{font-weight:900;font-size:13px;background:rgba(0,0,0,.16);padding:6px 11px;border-radius:999px;white-space:nowrap}
 .nowplay.waiting{background:#ff2e7a;color:#fff;animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @media(prefers-reduced-motion:reduce){.nowplay.waiting{animation:none}}
@@ -174,6 +175,7 @@ input[type=range]{width:100%;accent-color:var(--purple);height:38px}
   .nowplay{min-height:40px;padding:4px 14px}
   .nowplay .big{font-size:28px}
   .nowplay .nextup{font-size:12px}
+  .soundstate{font-size:11px;padding:4px 8px}
   .hitline{height:6px}
   .zoomnote{display:none}       /* helper text — keyboard labels carry the info */
   .handguide{padding:5px 12px;font-size:12.5px;gap:8px;line-height:1.35}
@@ -256,6 +258,7 @@ input[type=range]{width:100%;accent-color:var(--purple);height:38px}
           <div class="big" id="nowPlayNote">—</div>
         </div>
         <button class="continueBtn" id="continueBtn">I played it — Next ▶</button>
+        <div class="soundstate" id="soundState">🔇 Sound off — tap Play</div>
         <div class="nextup" id="nextUp">Press Play to start</div>
       </div>
       <div class="hitline"></div>
@@ -402,18 +405,52 @@ function computeFingering(song){
 function posFinger(i){ return curHand==='R' ? i+1 : 5-i; }  // finger resting on position key i (0 = lowest)
 
 // ---- Audio: the iPad PLAYS every note out loud (Web Audio, unlocked by a tap — iPad rule) ----
-let ctx=null;
-function ensureAudio(){ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); }
+let ctx=null, analyser=null, masterBus=null, unlockTried=false;
+function ensureAudio(){
+  // iPads/iPhones in Silent Mode mute Web Audio by default. Asking the system
+  // for the "playback" audio session (Safari 17+) makes the notes play anyway.
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  if(!ctx){
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    ctx=new AC();
+    // Every tone runs through this one master bus -> analyser -> speakers, so
+    // the sound meter in the gold band measures the actual output signal.
+    masterBus=ctx.createGain(); masterBus.gain.value=1;
+    analyser=ctx.createAnalyser(); analyser.fftSize=256;
+    masterBus.connect(analyser); analyser.connect(ctx.destination);
+  }
+  if(ctx.state==='suspended'||ctx.state==='interrupted'){ const p=ctx.resume(); if(p&&p.catch) p.catch(function(){}); }
+  // iOS unlock quirk: some iPads only open the speaker path after a (silent)
+  // buffer has actually been played inside a tap. Do that once, on a tap.
+  if(!unlockTried && ctx.state==='running'){
+    unlockTried=true;
+    try{ const b=ctx.createBuffer(1,1,ctx.sampleRate), s=ctx.createBufferSource(); s.buffer=b; s.connect(masterBus); s.start(0); }catch(e){}
+  }
+}
 // iPads only allow sound after a tap: unlock audio on the very first touch/click anywhere.
 window.addEventListener('pointerdown',()=>ensureAudio(),{once:false});
 function playTone(m,dur){
-  dur=dur||0.9; ensureAudio(); if(!ctx) return; const t=ctx.currentTime, f=freq(m);
+  dur=dur||0.9; ensureAudio(); if(!ctx||!masterBus) return; const t=ctx.currentTime, f=freq(m);
   // Clear, bench-loud piano-ish tone: strong attack, triangle body + octave sparkle
   const master=ctx.createGain(); master.gain.setValueAtTime(0,t); master.gain.linearRampToValueAtTime(.85,t+0.012); master.gain.exponentialRampToValueAtTime(.28,t+0.32); master.gain.exponentialRampToValueAtTime(.001,t+Math.max(dur,0.7));
   const filter=ctx.createBiquadFilter(); filter.type='lowpass'; filter.frequency.value=4200;
   [['triangle',.85,1],['sine',.35,2],['sine',.12,3]].forEach(function(pair){ const o=ctx.createOscillator(); o.type=pair[0]; o.frequency.value=f*pair[2]; const og=ctx.createGain(); og.gain.value=pair[1]; o.connect(og); og.connect(filter); o.start(t); o.stop(t+Math.max(dur,0.7)); });
-  filter.connect(master); master.connect(ctx.destination);
+  filter.connect(master); master.connect(masterBus);
 }
+// Live sound meter in the gold band: reads the real output signal, so the girls
+// can SEE that sound is on — and get a clear warning when the iPad has it blocked.
+const soundStateEl=document.getElementById('soundState');
+let meterBuf=null;
+function refreshSoundState(){
+  if(!soundStateEl) return;
+  if(!ctx){ soundStateEl.textContent='🔇 Sound off — tap Play'; return; }
+  if(ctx.state!=='running'){ soundStateEl.textContent='🔇 Sound blocked — tap the screen'; return; }
+  if(!meterBuf) meterBuf=new Uint8Array(analyser.fftSize);
+  analyser.getByteTimeDomainData(meterBuf);
+  let peak=0; for(let i=0;i<meterBuf.length;i++){ const v=Math.abs(meterBuf[i]-128); if(v>peak) peak=v; }
+  soundStateEl.textContent = peak>4 ? '🔊 SOUND ON ♪' : '🔊 Sound ready';
+}
+setInterval(refreshSoundState,200);
 function demoKey(m){ playTone(m,.7); flashKey(m,250); if(waiting) continueFromWait(); }
 
 // ---- State ----

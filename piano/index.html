@@ -12,13 +12,13 @@
 :root{
   --bg:#eef0ff; --bg2:#ffeef6; --card:#ffffff; --ink:#1d1747; --muted:#5d5790; --line:#d8d2ff;
   --pink:#ff2e7a; --purple:#5b3dff; --teal:#009e8c; --yellow:#ffb800; --blue:#1f8fff;
-  --shadow:0 10px 30px rgba(60,40,160,.16);
+  --shadow:0 10px 30px rgba(29,23,71,.14);
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#14102a; --bg2:#221538; --card:#211c40; --ink:#f6f3ff; --muted:#bcb6e6; --line:#3a3470; --shadow:0 10px 30px rgba(0,0,0,.35);}
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:"Nunito",system-ui,sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+body{margin:0;font-family:"Nunito",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button{font-family:inherit;cursor:pointer;min-height:48px}
 .wrap{max-width:1060px;margin:0 auto;padding:16px 16px 30px}
 .top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
@@ -32,27 +32,27 @@ h1 span{color:var(--pink)}
 .step b{display:block;font-size:15px}
 .step span{color:var(--muted);font-weight:700;font-size:13px;line-height:1.35;display:block}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
-.filter{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:900;font-size:14px}
+.filter{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px}
 .filter.active{background:var(--ink);color:#fff;border-color:var(--ink)}
 .songs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
-.song{flex:1 1 200px;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:14px;box-shadow:0 2px 0 var(--line)}
+.song{flex:1 1 200px;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:12px;box-shadow:0 2px 0 var(--line)}
 .song.active{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91,61,255,.20)}
 .song b{font-family:"Fredoka",sans-serif;font-size:17px;display:block;line-height:1.1}
 .song small{color:var(--muted);font-weight:800;display:block;margin-top:4px}
-.song .tag{display:inline-block;margin-top:8px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;font-weight:900;padding:5px 8px;border-radius:999px;color:#fff}
+.song .tag{display:inline-block;margin-top:8px;font-size:11px;letter-spacing:.02em;font-weight:900;padding:4px 8px;border-radius:999px;color:#fff}
 .song .range{display:block;margin-top:7px;font-size:12px;color:var(--muted);font-weight:800}
 .now{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:16px;box-shadow:var(--shadow)}
 .now-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
 .now-title{font-family:"Fredoka",sans-serif;font-size:26px;line-height:1}
 .now-artist{color:var(--muted);font-weight:800;margin-top:4px}
-.pill{padding:8px 12px;border-radius:999px;font-weight:900;font-size:13px;background:#eef0ff;color:#241d4d}
+.pill{padding:8px 12px;border-radius:999px;font-weight:800;font-size:13px;background:#eef0ff;color:#241d4d}
 @media(prefers-color-scheme:dark){.pill{background:#171233;color:#fff}}
 .lyric{margin-top:12px;background:#fff3bf;color:#4d3800;border:2px solid #ffd43b;border-radius:14px;padding:10px 14px;font-weight:900;font-size:18px;text-align:center;min-height:52px;display:flex;align-items:center;justify-content:center}
 @media(prefers-color-scheme:dark){.lyric{background:#3a2f10;color:#ffe98a;border-color:#6b5a12}}
 
 /* No top play bar anymore — Play lives in the bottom dock, left of Stop.
    Test Sound moved into the Speed panel. */
-.btn-sound{background:#ffb800;color:#241a00;border:none;border-radius:14px;font-weight:900;font-size:16px;padding:13px 18px}
+.btn-sound{background:#ffb800;color:#241a00;border:none;border-radius:14px;font-weight:900;font-size:16px;padding:12px 16px}
 .dock-play{background:var(--pink)}
 
 /* LAYOUT — stacked in portrait, song list becomes a left sidebar in landscape */
@@ -67,29 +67,47 @@ h1 span{color:var(--pink)}
 
 /* STAGE — built to be read from the piano bench */
 .stage{margin-top:14px;background:#120e2e;border-radius:22px;overflow:hidden;border:4px solid #0a0720;position:relative}
-canvas{display:block;width:100%;height:460px}
-@media(max-width:600px){canvas{height:380px}}
+canvas{display:block;width:100%;height:500px}
+@media(max-width:600px){canvas{height:420px}}
+/* VIEW TOGGLE — Falling Notes ⇄ Sheet Music, lives in the title row */
+.viewtoggle{display:flex;gap:2px;background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:2px}
+.viewtoggle button{border:none;background:transparent;color:var(--muted);border-radius:999px;padding:6px 14px;font-weight:900;font-size:14px;min-height:36px;white-space:nowrap}
+.viewtoggle button.active{background:var(--purple);color:#fff}
+/* SHEET MUSIC VIEW — real staff paper, same height slot as the falling canvas.
+   Paper stays light in dark mode too: sheet music is paper. */
+.sheetview{display:none;height:500px;background:#fffdf5;overflow-y:auto;overflow-x:hidden}
+@media(max-width:600px){.sheetview{height:420px}}
+.stage.sheet canvas{display:none}
+.stage.sheet .sheetview{display:block}
+#sheetSvg{display:block}
+#sheetSvg .note .halo{opacity:0}
+#sheetSvg .note.cur .halo{opacity:.5}
+#sheetSvg .note.cur .head{fill:#ffb800;stroke:#241d4d;stroke-width:3.4}
+#sheetSvg .note.cur .letter{fill:#241d4d}
+#sheetSvg .note.wait .halo{opacity:.55}
+#sheetSvg .note.wait .head{fill:#ff2e7a;stroke:#241d4d;stroke-width:3.4}
+#sheetSvg .note.wait .letter{fill:#ffffff}
 .nowplay{min-height:52px;background:#ffb800;color:#241a00;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 16px;flex-wrap:wrap}
-.nowplay .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:900;opacity:.75}
+.nowplay .label{font-size:12px;letter-spacing:.01em;font-weight:800;opacity:.8}
 .nowplay .big{font-family:"Fredoka",sans-serif;font-size:clamp(30px,5vw,44px);line-height:.95;letter-spacing:-.01em}
-.nowplay .nextup{font-weight:900;font-size:14px;text-align:right;line-height:1.3}
-.soundstate{font-weight:900;font-size:13px;background:rgba(0,0,0,.16);padding:6px 11px;border-radius:999px;white-space:nowrap}
+.nowplay .nextup{font-weight:800;font-size:14px;text-align:right;line-height:1.3}
+.soundstate{font-weight:800;font-size:13px;background:rgba(0,0,0,.16);padding:6px 12px;border-radius:999px;white-space:nowrap}
 .nowplay.waiting{background:#ff2e7a;color:#fff;animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @media(prefers-reduced-motion:reduce){.nowplay.waiting{animation:none}}
-.continueBtn{display:none;border:none;background:#fff;color:#c4004f;border-radius:999px;padding:9px 18px;font-weight:900;font-size:16px;box-shadow:0 6px 0 rgba(0,0,0,.22)}
+.continueBtn{display:none;border:none;background:#fff;color:#c4004f;border-radius:999px;padding:8px 16px;font-weight:900;font-size:16px;box-shadow:0 6px 0 rgba(0,0,0,.22)}
 .nowplay.waiting .continueBtn{display:inline-flex}
-.hitline{height:8px;background:linear-gradient(90deg,var(--pink),var(--yellow),var(--teal),var(--blue))}
+.hitline{height:8px;background:var(--yellow)}
 .zoomnote{background:#1b1542;color:#d9d4ff;font-weight:800;font-size:13px;padding:8px 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .handguide{background:#2a2160;color:#e9e5ff;font-weight:800;font-size:14px;padding:9px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;line-height:1.45}
 .handguide b{color:#fff}
-.handpill{background:var(--pink);color:#fff;border-radius:999px;padding:5px 12px;font-weight:900;font-size:13px;letter-spacing:.04em;white-space:nowrap}
+.handpill{background:var(--pink);color:#fff;border-radius:999px;padding:4px 12px;font-weight:900;font-size:13px;letter-spacing:.02em;white-space:nowrap}
 .wkey .fing{position:absolute;top:9px;left:50%;transform:translateX(-50%);z-index:3;width:27px;height:27px;border-radius:50%;background:var(--purple);color:#fff;font-family:"Fredoka",sans-serif;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .wkey .fing.thumb{background:var(--pink)}
 .keyboard{position:relative;height:190px;background:#17122f;display:flex;user-select:none;touch-action:manipulation}
 .wkey{flex:1;background:linear-gradient(180deg,#fff,#e6e2ff);border-right:2px solid #b9b1e6;border-bottom:8px solid #a79ede;border-radius:0 0 12px 12px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12px;font-weight:900;color:#2a2160;cursor:pointer;min-height:48px}
 .wkey .nm{font-family:"Fredoka",sans-serif;font-size:clamp(20px,3.4vw,30px);line-height:1}
-.wkey .mc{font-size:10px;letter-spacing:.06em;color:var(--pink);text-transform:uppercase;margin-top:3px}
+.wkey .mc{font-size:10px;letter-spacing:.02em;color:var(--pink);margin-top:3px}
 .wkey.active{background:linear-gradient(180deg,#ffe066,#ffb800);color:#3d2c00;box-shadow:inset 0 0 0 4px #fff3bf}
 .wkey.next{background:linear-gradient(180deg,#ff7aa8,#ff2e7a);color:#fff;box-shadow:inset 0 0 0 4px #fff}
 .bkey{position:absolute;top:0;width:10%;max-width:58px;height:112px;background:linear-gradient(180deg,#453d75,#100c26);border-radius:0 0 9px 9px;z-index:2;transform:translateX(-50%);border:2px solid #000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;color:#fff;font-weight:900;cursor:pointer}
@@ -98,33 +116,33 @@ canvas{display:block;width:100%;height:460px}
 .bkey.next{background:var(--pink);color:#fff;box-shadow:inset 0 0 0 3px #fff}
 
 .progress{height:14px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:14px}
-.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--purple));width:0%}
-.stats{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-weight:900;color:var(--muted);font-size:14px}
+.progress i{display:block;height:100%;background:var(--pink);width:0%}
+.stats{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-weight:800;color:var(--muted);font-size:14px}
 .controls{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-top:14px}
 @media(max-width:720px){.controls{grid-template-columns:1fr}}
 .panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
-.panel h3{margin:0 0 10px;font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.panel h3{margin:0 0 10px;font-size:14px;letter-spacing:.01em;color:var(--muted)}
 .transport{display:flex;gap:10px;flex-wrap:wrap}
-.btn{border:none;border-radius:999px;padding:13px 20px;font-weight:900;font-size:17px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn{border:none;border-radius:999px;padding:12px 20px;font-weight:900;font-size:16px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
 .btn-play{background:var(--pink);color:#fff;flex:1}
 .btn-ghost{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
 .modes{display:grid;gap:8px}
-.modes button{border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:12px 14px;font-weight:900;color:var(--ink);text-align:left;font-size:16px}
+.modes button{border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:10px 12px;font-weight:900;color:var(--ink);text-align:left;font-size:16px}
 .modes button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 .modes small{display:block;font-weight:700;opacity:.9;font-size:13px;margin-top:3px;line-height:1.4}
 .speed-btns{display:flex;gap:8px;flex-wrap:wrap}
-.speed-btns button{flex:1;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:900;padding:10px 6px;color:var(--ink)}
+.speed-btns button{flex:1;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:900;padding:8px 6px;color:var(--ink)}
 .speed-btns button.active{background:var(--purple);color:#fff;border-color:var(--purple)}
 .speed-btns small{display:block;font-size:11px;opacity:.85;margin-top:2px}
-input[type=range]{width:100%;accent-color:var(--purple);height:38px}
+input[type=range]{width:100%;accent-color:var(--purple);height:32px}
 .finish{display:none;margin-top:14px;background:#0d2b21;color:#d6ffe9;border-radius:20px;padding:20px;text-align:center}
 .finish.show{display:block}
 .finish h2{font-family:"Fredoka",sans-serif;margin:0 0 6px;font-size:30px}
 .finish p{margin:0 0 14px;font-weight:800;opacity:.92}
 /* BIG transport dock — thumb-sized, always visible during play */
-.transport-dock{position:sticky;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);z-index:20;margin-top:14px;background:var(--ink);border-radius:22px;padding:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;box-shadow:0 14px 34px rgba(20,10,60,.35)}
-.transport-dock button{border:none;border-radius:16px;font-weight:900;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 14px;min-height:76px;flex:1 1 110px;line-height:1.05}
-.transport-dock button .ic{font-size:30px;line-height:1}
+.transport-dock{position:sticky;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);z-index:20;margin-top:14px;background:var(--ink);border-radius:22px;padding:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;box-shadow:0 14px 34px rgba(20,10,60,.30)}
+.transport-dock button{border:none;border-radius:16px;font-weight:900;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 12px;min-height:60px;flex:1 1 110px;line-height:1.05}
+.transport-dock button .ic{font-size:26px;line-height:1}
 .transport-dock button .wd{font-size:15px;letter-spacing:.03em}
 .transport-dock button:active{transform:scale(.97)}
 .dock-stop{background:#e01e3c}
@@ -136,7 +154,7 @@ input[type=range]{width:100%;accent-color:var(--purple);height:38px}
 .dock-faster{background:#e67e00}
 .dock-speed{background:#fff;color:#1d1747;border-radius:16px;min-width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px}
 .dock-speed .pct{font-family:"Fredoka",sans-serif;font-size:34px;line-height:1}
-.dock-speed .lbl{font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:900;color:#5d5790}
+.dock-speed .lbl{font-size:11px;letter-spacing:.02em;font-weight:800;color:#5d5790}
 .tip{margin-top:14px;color:var(--muted);font-weight:700;font-size:14px;line-height:1.55;text-align:center}
 .stars{font-size:30px;letter-spacing:8px;color:var(--yellow)}
 
@@ -146,11 +164,13 @@ input[type=range]{width:100%;accent-color:var(--purple);height:38px}
    ONE-SCREEN FIT: canvas + gold NOW PLAY band + hand guide + full keyboard +
    transport dock must all be visible at once, no scrolling. The canvas height
    is what's left of the viewport after the fixed chrome around it:
-     wrap padding 16 + header 21 + card border/padding 20 + title row 23
-     + lyric 34 + stage margin/border 14 + gold band 50 + hitline 6
-     + hand guide 44 + keyboard 118 + dock 80  =  426px of fixed chrome.
-   The calc subtracts 448px, leaving ~22px of slack for the hand-guide text
-   wrapping a line taller than budgeted. */
+     wrap padding 16 + header 21 + card border/padding 16 + title row 32
+     (now carries the Falling/Sheet view toggle) + lyric 32 + stage
+     margin/border 14 + gold band 44 + hitline 6 + hand guide 40
+     + keyboard 108 + dock 64  =  393px of fixed chrome.
+   The calc subtracts 420px, leaving ~27px of slack for the hand-guide text
+   wrapping a line taller than budgeted. The sheet view takes the same slot
+   and the same height as the canvas. */
 @media (orientation:landscape){
   .wrap{max-width:1400px;padding:6px 12px 10px}
   .top{align-items:center}
@@ -161,7 +181,7 @@ input[type=range]{width:100%;accent-color:var(--purple);height:38px}
   /* NO white sidebar on the left: stage + keyboard get the FULL width.
      The song list moves BELOW the player. */
   .layout{display:flex;flex-direction:column}
-  .now{order:1;padding:8px 12px}
+  .now{order:1;padding:6px 12px}
   .sidebar{order:2;margin-top:16px}
   .sidebar .filters{margin-top:2px}
   /* Song title card collapses to ONE compact line */
@@ -169,42 +189,45 @@ input[type=range]{width:100%;accent-color:var(--purple);height:38px}
   .now-title{font-size:18px;display:inline-block}
   .now-artist{display:none}
   .pill{padding:4px 9px;font-size:11px}
-  .lyric{min-height:28px;font-size:14px;padding:4px 10px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-align:center;line-height:20px}
+  .lyric{min-height:28px;font-size:14px;padding:4px 10px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-align:center;line-height:20px}
   .stage{margin-top:6px}
-  .stage canvas{height:max(150px,calc(100vh - 448px));height:max(150px,calc(100dvh - 448px))}
-  .nowplay{min-height:40px;padding:4px 14px}
-  .nowplay .big{font-size:28px}
+  .stage canvas{height:max(150px,calc(100vh - 420px));height:max(150px,calc(100dvh - 420px))}
+  .sheetview{height:max(150px,calc(100vh - 420px));height:max(150px,calc(100dvh - 420px))}
+  .viewtoggle button{min-height:28px;padding:2px 10px;font-size:12px}
+  .nowplay{min-height:36px;padding:4px 12px}
+  .nowplay .big{font-size:26px}
   .nowplay .nextup{font-size:12px}
   .soundstate{font-size:11px;padding:4px 8px}
   .hitline{height:6px}
   .zoomnote{display:none}       /* helper text — keyboard labels carry the info */
-  .handguide{padding:5px 12px;font-size:12.5px;gap:8px;line-height:1.35}
+  .handguide{padding:4px 12px;font-size:12.5px;gap:8px;line-height:1.35}
   .handguide .handpill{font-size:12px;padding:4px 10px}
-  .keyboard{height:118px}
-  .bkey{height:72px}
+  .keyboard{height:108px}
+  .bkey{height:66px}
   .progress{display:none}
   .stats{display:none}
   .controls{margin-top:10px}
-  .transport-dock{margin-top:8px;padding:8px}
-  .transport-dock button{min-height:56px;padding:6px 10px}
-  .transport-dock button .ic{font-size:22px}
-  .transport-dock button .wd{font-size:13px}
-  .dock-speed .pct{font-size:26px}
+  .transport-dock{margin-top:8px;padding:6px}
+  .transport-dock button{min-height:44px;padding:4px 8px}
+  .transport-dock button .ic{font-size:19px}
+  .transport-dock button .wd{font-size:12px}
+  .dock-speed .pct{font-size:24px}
 }
 /* Short landscape (phone sideways / split view): trim harder so it still fits one screen.
-   Fixed chrome here: 16 wrap + 19 header + 20 card + 23 title + 0 lyric (hidden)
-   + 14 stage + 48 gold band + 6 hitline + 40 hand guide + 104 keyboard + 74 dock
-   = 364px; calc subtracts 384px for the same wrap slack. */
+   Fixed chrome here: 16 wrap + 19 header + 16 card + 32 title + 0 lyric (hidden)
+   + 14 stage + 44 gold band + 6 hitline + 38 hand guide + 104 keyboard + 60 dock
+   = 349px; calc subtracts 376px for the same wrap slack. */
 @media (orientation:landscape) and (max-height:620px){
   h1{font-size:20px}
   .lyric{display:none}
-  .stage canvas{height:max(120px,calc(100vh - 384px));height:max(120px,calc(100dvh - 384px))}
+  .stage canvas{height:max(120px,calc(100vh - 376px));height:max(120px,calc(100dvh - 376px))}
+  .sheetview{height:max(120px,calc(100vh - 376px));height:max(120px,calc(100dvh - 376px))}
   .keyboard{height:104px}
   .bkey{height:64px}
   .nowplay .big{font-size:26px}
   .handguide{font-size:12px;padding:4px 10px}
-  .transport-dock button{min-height:50px}
-  .transport-dock button .ic{font-size:20px}
+  .transport-dock button{min-height:40px}
+  .transport-dock button .ic{font-size:18px}
 }
 </style>
 </head>
@@ -242,7 +265,11 @@ input[type=range]{width:100%;accent-color:var(--purple);height:38px}
         <div class="now-title" id="nowTitle">Amazing Grace</div>
         <div class="now-artist" id="nowArtist">Worship Classic • Simplified learning version</div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <div class="viewtoggle" role="group" aria-label="Choose how to see the notes">
+          <button id="fallBtn" class="active">▼ Falling Notes</button>
+          <button id="sheetBtn">♪ Sheet Music</button>
+        </div>
         <span class="pill" id="diffBadge">★ Easy</span>
         <span class="pill" id="countBadge">29 notes</span>
         <span class="pill" id="rangeBadge">Keys shown: C4 – E5</span>
@@ -252,6 +279,7 @@ input[type=range]{width:100%;accent-color:var(--purple);height:38px}
 
     <div class="stage" id="stage">
       <canvas id="canvas" width="1100" height="460"></canvas>
+      <div class="sheetview" id="sheetView" aria-label="Sheet music view"></div>
       <div class="nowplay" id="nowPlay">
         <div>
           <div class="label" id="nowPlayLabel">Now play on your piano</div>
@@ -385,6 +413,78 @@ function keyCenter(m){
 }
 function keyEl(m){return kb.querySelector('[data-midi="'+m+'"]')}
 
+// ---- Sheet Music view: SAME song data (noteObjs) drawn as treble staff notation ----
+// Highlight state is read from the same currentNote / waiting the falling view
+// and the gold band use, so wait-for-me pauses on the highlighted note here too,
+// and the shared speed control drives both views identically.
+let viewMode='falling', sheetSig='', sheetSysShown=-1;
+const sheetView=document.getElementById('sheetView');
+const SHEET_W=1000, SYS_H=164, PER_SYS=8, SX0=28, SX1=972;
+function diatIdx(m){ const L={0:0,2:1,4:2,5:3,7:4,9:5,11:6}; return (Math.floor(m/12)-1)*7 + (L[m%12]||0); }
+function escXml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function buildSheet(){
+  const NS='http://www.w3.org/2000/svg';
+  const nSys=Math.max(1,Math.ceil(noteObjs.length/PER_SYS));
+  const svg=document.createElementNS(NS,'svg');
+  svg.id='sheetSvg'; svg.setAttribute('viewBox','0 0 '+SHEET_W+' '+(nSys*SYS_H)); svg.setAttribute('width','100%');
+  let staff='';
+  for(let s=0;s<nSys;s++){
+    const top=s*SYS_H, bot=top+104;
+    staff+='<g class="sys" data-sys="'+s+'">';
+    for(let li=0;li<5;li++){ const y=bot-li*12; staff+='<line x1="'+SX0+'" y1="'+y+'" x2="'+SX1+'" y2="'+y+'" stroke="#3a3470" stroke-width="1.6"/>'; }
+    staff+='<line x1="'+SX0+'" y1="'+(bot-48)+'" x2="'+SX0+'" y2="'+bot+'" stroke="#3a3470" stroke-width="3.5"/>';
+    for(let b=1;b<PER_SYS/4;b++){ const bx=SX0+b*4*((SX1-SX0)/PER_SYS); staff+='<line x1="'+bx+'" y1="'+(bot-48)+'" x2="'+bx+'" y2="'+bot+'" stroke="#3a3470" stroke-width="1.2"/>'; }
+    staff+='</g>';
+  }
+  svg.innerHTML=staff;
+  noteObjs.forEach(n=>{
+    const s=Math.floor(n.idx/PER_SYS), k=n.idx%PER_SYS, bot=s*SYS_H+104;
+    const x=SX0+(k+0.5)*((SX1-SX0)/PER_SYS);
+    const di=diatIdx(n.midi), y=bot-(di-30)*6;
+    const col=COLORS[n.midi%COLORS.length], open=n.dur>=2, stemUp=di<35;
+    let h='<circle class="halo" cx="'+x+'" cy="'+y+'" r="17" fill="#ffb800"/>';
+    for(let li=28;li>=di;li-=2){ const ly=bot-(li-30)*6; h+='<line x1="'+(x-15)+'" y1="'+ly+'" x2="'+(x+15)+'" y2="'+ly+'" stroke="#3a3470" stroke-width="1.6"/>'; }
+    if(stemUp) h+='<line x1="'+(x+8)+'" y1="'+y+'" x2="'+(x+8)+'" y2="'+(y-40)+'" stroke="'+col+'" stroke-width="2.6"/>';
+    else h+='<line x1="'+(x-8)+'" y1="'+y+'" x2="'+(x-8)+'" y2="'+(y+40)+'" stroke="'+col+'" stroke-width="2.6"/>';
+    h+='<ellipse class="head" cx="'+x+'" cy="'+y+'" rx="9.5" ry="6.8" transform="rotate(-16 '+x+' '+y+')" fill="'+(open?'#fffdf5':col)+'" stroke="'+col+'" stroke-width="2.6"/>';
+    h+='<text class="letter" x="'+x+'" y="'+(y+3.5)+'" text-anchor="middle" font-size="9.5" font-weight="900" fill="'+(open?'#241d4d':'#ffffff')+'">'+plainName(n.midi).replace(/[0-9]/g,'')+'</text>';
+    if(n.dur>=3) h+='<circle cx="'+(x+16)+'" cy="'+y+'" r="2.6" fill="#3a3470"/>';
+    h+='<text class="fing" x="'+x+'" y="'+(bot+30)+'" text-anchor="middle" font-size="16" font-weight="900" fill="#5b3dff">'+(n.finger||'')+'</text>';
+    h+='<text class="lyr" x="'+x+'" y="'+(bot+50)+'" text-anchor="middle" font-size="13.5" font-weight="700" fill="#5d5790">'+escXml(n.lyric||'')+'</text>';
+    const g=document.createElementNS(NS,'g');
+    g.setAttribute('class','note'); g.dataset.idx=n.idx; g.dataset.sys=s; g.innerHTML=h;
+    svg.appendChild(g);
+  });
+  sheetView.innerHTML=''; sheetView.appendChild(svg);
+  sheetView.scrollTop=0; sheetSig=''; sheetSysShown=-1;
+  if(viewMode==='sheet') updateSheet(true);
+}
+function updateSheet(force){
+  if(viewMode!=='sheet'&&!force) return;
+  const sig=(currentNote?currentNote.idx:-1)+'|'+(waiting?waiting.notes.map(n=>n.idx).join(','):'');
+  if(sig===sheetSig&&!force) return;
+  sheetSig=sig;
+  sheetView.querySelectorAll('.note.cur,.note.wait').forEach(el=>{ el.classList.remove('cur'); el.classList.remove('wait'); });
+  let target=null;
+  if(waiting){ waiting.notes.forEach(n=>{ const el=sheetView.querySelector('.note[data-idx="'+n.idx+'"]'); if(el){ el.classList.add('wait'); if(!target) target=el; } }); }
+  else if(currentNote){ const el=sheetView.querySelector('.note[data-idx="'+currentNote.idx+'"]'); if(el){ el.classList.add('cur'); target=el; } }
+  if(target){
+    const s=parseInt(target.dataset.sys,10);
+    if(s!==sheetSysShown||force){
+      sheetSysShown=s;
+      const sysEl=sheetView.querySelector('.sys[data-sys="'+s+'"]');
+      if(sysEl){ const r=sysEl.getBoundingClientRect(), v=sheetView.getBoundingClientRect(); sheetView.scrollTo({top:Math.max(0,sheetView.scrollTop+(r.top-v.top)-2),behavior:'smooth'}); }
+    }
+  }
+}
+function setView(v){
+  viewMode=v;
+  document.getElementById('stage').classList.toggle('sheet', v==='sheet');
+  document.getElementById('fallBtn').classList.toggle('active', v==='falling');
+  document.getElementById('sheetBtn').classList.toggle('active', v==='sheet');
+  if(v==='sheet'){ sheetSig=''; sheetSysShown=-1; updateSheet(true); }
+}
+
 // ---- Fingering (Faber-style): thumb = 1 … pinky = 5, five-finger positions ----
 // WIDX[m] = how many white keys sit below midi m; WMIDI[i] = midi of white key #i.
 const WIDX=[], WMIDI=[];
@@ -465,6 +565,7 @@ function loadSong(song){
   totalBeats=b; triggered=new Set(); hitCount=0; currentBeat=-2.5; waiting=null; currentNote=null;
   computeFingering(song);
   buildKeyboard(song);
+  buildSheet();
   const posNames=[]; for(let i=0;i<5;i++) posNames.push(plainName(WMIDI[WIDX[curPosStart]+i]));
   const thumbMidi = curHand==='R' ? curPosStart : WMIDI[WIDX[curPosStart]+4];
   document.getElementById('handGuide').innerHTML='<span class="handpill">'+(curHand==='R'?'RIGHT HAND':'LEFT HAND')+'</span><span>Put your <b>thumb (finger 1)</b> on <b>'+plainName(thumbMidi)+'</b> — fingers <b>1 · 2 · 3 · 4 · 5</b> rest on '+posNames.join(' · ')+'. The number on each falling note is the finger to play it with!</span>';
@@ -602,6 +703,7 @@ function loop(ts){
     updateStats();
   } else { lastTs=ts; }
   draw();
+  updateSheet(false);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -670,6 +772,8 @@ function setMode(m){
   if(currentNote) setNowPlay(currentNote,null);
   updateStats();
 }
+document.getElementById('fallBtn').onclick=()=>setView('falling');
+document.getElementById('sheetBtn').onclick=()=>setView('sheet');
 document.getElementById('modeFollow').onclick=()=>setMode('off');
 document.getElementById('modeWaitNote').onclick=()=>setMode('note');
 document.getElementById('modeWaitPhrase').onclick=()=>setMode('phrase');

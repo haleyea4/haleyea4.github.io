@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Falling Notes Piano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef0ff; --bg2:#ffeef6; --card:#ffffff; --ink:#1d1747; --muted:#5d5790; --line:#d8d2ff;
+  --pink:#ff2e7a; --purple:#5b3dff; --teal:#009e8c; --yellow:#ffb800; --blue:#1f8fff;
+  --shadow:0 10px 30px rgba(60,40,160,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14102a; --bg2:#221538; --card:#211c40; --ink:#f6f3ff; --muted:#bcb6e6; --line:#3a3470; --shadow:0 10px 30px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Nunito",system-ui,sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font-family:inherit;cursor:pointer;min-height:48px}
+.wrap{max-width:1060px;margin:0 auto;padding:16px 16px 30px}
+.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+h1{font-family:"Fredoka",sans-serif;font-size:clamp(32px,5vw,48px);line-height:.95;margin:4px 0 8px}
+h1 span{color:var(--pink)}
+.sub{font-weight:800;color:var(--muted);font-size:17px;max-width:620px;line-height:1.45;margin:0}
+.badge{background:var(--ink);color:#fff;padding:12px 16px;border-radius:999px;font-weight:900;font-size:14px}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+.step{flex:1 1 220px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.step-num{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Fredoka",sans-serif;font-size:20px}
+.step b{display:block;font-size:15px}
+.step span{color:var(--muted);font-weight:700;font-size:13px;line-height:1.35;display:block}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+.filter{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:900;font-size:14px}
+.filter.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.songs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.song{flex:1 1 200px;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:14px;box-shadow:0 2px 0 var(--line)}
+.song.active{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91,61,255,.20)}
+.song b{font-family:"Fredoka",sans-serif;font-size:17px;display:block;line-height:1.1}
+.song small{color:var(--muted);font-weight:800;display:block;margin-top:4px}
+.song .tag{display:inline-block;margin-top:8px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;font-weight:900;padding:5px 8px;border-radius:999px;color:#fff}
+.song .range{display:block;margin-top:7px;font-size:12px;color:var(--muted);font-weight:800}
+.now{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:16px;box-shadow:var(--shadow)}
+.now-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.now-title{font-family:"Fredoka",sans-serif;font-size:26px;line-height:1}
+.now-artist{color:var(--muted);font-weight:800;margin-top:4px}
+.pill{padding:8px 12px;border-radius:999px;font-weight:900;font-size:13px;background:#eef0ff;color:#241d4d}
+@media(prefers-color-scheme:dark){.pill{background:#171233;color:#fff}}
+.lyric{margin-top:12px;background:#fff3bf;color:#4d3800;border:2px solid #ffd43b;border-radius:14px;padding:10px 14px;font-weight:900;font-size:18px;text-align:center;min-height:52px;display:flex;align-items:center;justify-content:center}
+@media(prefers-color-scheme:dark){.lyric{background:#3a2f10;color:#ffe98a;border-color:#6b5a12}}
+
+/* PLAY BAR — Play lives at the TOP of the player, right above the falling notes */
+.playbar{margin-top:12px;background:#1d1747;border-radius:18px;padding:10px;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.playbar .btn-play{flex:2 1 240px;min-height:72px;font-size:26px;font-family:"Fredoka",sans-serif;letter-spacing:.01em;border-radius:14px;box-shadow:0 6px 0 rgba(0,0,0,.28)}
+.playbar .btn-play:active{transform:scale(.98)}
+.playbar .btn-ghost{background:#fff;flex:0 1 auto;min-height:72px;border-radius:14px;font-size:16px}
+.playbar .btn-sound{background:#ffb800;color:#241a00;flex:0 1 auto;min-height:72px;border:none;border-radius:14px;font-weight:900;font-size:16px;padding:13px 18px}
+.sound-note{flex:1 1 100%;color:#d9d4ff;font-weight:800;font-size:13.5px;line-height:1.4;padding:2px 6px 4px}
+.sound-note strong{color:#fff}
+
+/* LAYOUT — stacked in portrait, song list becomes a left sidebar in landscape */
+.layout{display:block}
+.sidebar{min-width:0}
+
+/* ===== LANDSCAPE / HORIZONTAL — the main way this is used (iPad sideways on the stand) ===== */
+@media (orientation:landscape){
+  .wrap{max-width:1400px;padding:10px 14px 22px}
+  h1{font-size:34px;margin:2px 0 4px}
+  .sub{font-size:14.5px;max-width:760px}
+  .badge{padding:9px 13px;font-size:13px}
+  .steps{margin:10px 0 2px;gap:8px}
+  .step{padding:8px 11px;border-radius:14px}
+  .step-num{width:30px;height:30px;flex-basis:30px;font-size:16px}
+  .step b{font-size:13.5px}
+  .step span{font-size:12px}
+  .filters{margin:10px 0 8px}
+  .now{padding:12px}
+  .stage{margin-top:10px}
+  canvas{height:min(420px,50vh)}
+  .keyboard{height:158px}
+  .bkey{height:94px}
+  .nowplay{min-height:50px;padding:5px 16px}
+  .nowplay .big{font-size:40px}
+  .controls{margin-top:10px}
+  .transport-dock{margin-top:10px}
+}
+/* Wide landscape (iPad landscape and up): sidebar + stage side by side, stage gets the width */
+@media (orientation:landscape) and (min-width:900px){
+  .layout{display:grid;grid-template-columns:292px minmax(0,1fr);gap:16px;align-items:start;margin-top:4px}
+  .sidebar{position:sticky;top:10px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+  .sidebar .filters{margin-top:2px}
+  .sidebar .songs{flex-direction:column;flex-wrap:nowrap;margin-bottom:4px}
+  .sidebar .song{flex:none;width:100%;padding:11px 12px}
+  .now{margin-top:0}
+}
+/* Short landscape (phone sideways / split view): trim the header so the stage is on screen */
+@media (orientation:landscape) and (max-height:620px){
+  .steps{display:none}
+  .sub{display:none}
+  h1{font-size:28px}
+  canvas{height:min(300px,46vh)}
+  .keyboard{height:128px}
+  .bkey{height:78px}
+  .nowplay{min-height:46px}
+  .nowplay .big{font-size:34px}
+  .playbar .btn-play,.playbar .btn-ghost,.playbar .btn-sound{min-height:60px}
+}
+
+/* STAGE — built to be read from the piano bench */
+.stage{margin-top:14px;background:#120e2e;border-radius:22px;overflow:hidden;border:4px solid #0a0720;position:relative}
+canvas{display:block;width:100%;height:460px}
+@media(max-width:600px){canvas{height:380px}}
+.nowplay{min-height:52px;background:#ffb800;color:#241a00;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 16px;flex-wrap:wrap}
+.nowplay .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:900;opacity:.75}
+.nowplay .big{font-family:"Fredoka",sans-serif;font-size:clamp(30px,5vw,44px);line-height:.95;letter-spacing:-.01em}
+.nowplay .nextup{font-weight:900;font-size:14px;text-align:right;line-height:1.3}
+.nowplay.waiting{background:#ff2e7a;color:#fff;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@media(prefers-reduced-motion:reduce){.nowplay.waiting{animation:none}}
+.continueBtn{display:none;border:none;background:#fff;color:#c4004f;border-radius:999px;padding:9px 18px;font-weight:900;font-size:16px;box-shadow:0 6px 0 rgba(0,0,0,.22)}
+.nowplay.waiting .continueBtn{display:inline-flex}
+.hitline{height:8px;background:linear-gradient(90deg,var(--pink),var(--yellow),var(--teal),var(--blue))}
+.zoomnote{background:#1b1542;color:#d9d4ff;font-weight:800;font-size:13px;padding:8px 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.keyboard{position:relative;height:190px;background:#17122f;display:flex;user-select:none;touch-action:manipulation}
+.wkey{flex:1;background:linear-gradient(180deg,#fff,#e6e2ff);border-right:2px solid #b9b1e6;border-bottom:8px solid #a79ede;border-radius:0 0 12px 12px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12px;font-weight:900;color:#2a2160;cursor:pointer;min-height:48px}
+.wkey .nm{font-family:"Fredoka",sans-serif;font-size:clamp(20px,3.4vw,30px);line-height:1}
+.wkey .mc{font-size:10px;letter-spacing:.06em;color:var(--pink);text-transform:uppercase;margin-top:3px}
+.wkey.active{background:linear-gradient(180deg,#ffe066,#ffb800);color:#3d2c00;box-shadow:inset 0 0 0 4px #fff3bf}
+.wkey.next{background:linear-gradient(180deg,#ff7aa8,#ff2e7a);color:#fff;box-shadow:inset 0 0 0 4px #fff}
+.bkey{position:absolute;top:0;width:10%;max-width:58px;height:112px;background:linear-gradient(180deg,#453d75,#100c26);border-radius:0 0 9px 9px;z-index:2;transform:translateX(-50%);border:2px solid #000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;color:#fff;font-weight:900;cursor:pointer}
+.bkey .nm{font-size:15px}
+.bkey.active{background:var(--yellow);color:#241a00}
+.bkey.next{background:var(--pink);color:#fff;box-shadow:inset 0 0 0 3px #fff}
+
+.progress{height:14px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:14px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--purple));width:0%}
+.stats{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-weight:900;color:var(--muted);font-size:14px}
+.controls{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-top:14px}
+@media(max-width:720px){.controls{grid-template-columns:1fr}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
+.panel h3{margin:0 0 10px;font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.transport{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:none;border-radius:999px;padding:13px 20px;font-weight:900;font-size:17px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn-play{background:var(--pink);color:#fff;flex:1}
+.btn-ghost{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.modes{display:grid;gap:8px}
+.modes button{border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:12px 14px;font-weight:900;color:var(--ink);text-align:left;font-size:16px}
+.modes button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.modes small{display:block;font-weight:700;opacity:.9;font-size:13px;margin-top:3px;line-height:1.4}
+.speed-btns{display:flex;gap:8px;flex-wrap:wrap}
+.speed-btns button{flex:1;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:900;padding:10px 6px;color:var(--ink)}
+.speed-btns button.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+.speed-btns small{display:block;font-size:11px;opacity:.85;margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--purple);height:38px}
+.finish{display:none;margin-top:14px;background:#0d2b21;color:#d6ffe9;border-radius:20px;padding:20px;text-align:center}
+.finish.show{display:block}
+.finish h2{font-family:"Fredoka",sans-serif;margin:0 0 6px;font-size:30px}
+.finish p{margin:0 0 14px;font-weight:800;opacity:.92}
+/* BIG transport dock — thumb-sized, always visible during play */
+.transport-dock{position:sticky;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);z-index:20;margin-top:14px;background:var(--ink);border-radius:22px;padding:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;box-shadow:0 14px 34px rgba(20,10,60,.35)}
+.transport-dock button{border:none;border-radius:16px;font-weight:900;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 14px;min-height:76px;flex:1 1 110px;line-height:1.05}
+.transport-dock button .ic{font-size:30px;line-height:1}
+.transport-dock button .wd{font-size:15px;letter-spacing:.03em}
+.transport-dock button:active{transform:scale(.97)}
+.dock-stop{background:#e01e3c}
+.dock-start{background:#5b3dff}
+.dock-back{background:#0077cc}
+.speed-stepper{flex:2 1 240px;display:flex;gap:10px;align-items:stretch}
+.speed-stepper button{flex:1}
+.dock-slower{background:#009e8c}
+.dock-faster{background:#e67e00}
+.dock-speed{background:#fff;color:#1d1747;border-radius:16px;min-width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px}
+.dock-speed .pct{font-family:"Fredoka",sans-serif;font-size:34px;line-height:1}
+.dock-speed .lbl{font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:900;color:#5d5790}
+.tip{margin-top:14px;color:var(--muted);font-weight:700;font-size:14px;line-height:1.55;text-align:center}
+.stars{font-size:30px;letter-spacing:8px;color:var(--yellow)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Falling Notes <span>Piano</span></h1>
+      <p class="sub">Your follow-along teacher. Turn the iPad <strong>sideways</strong> on the piano stand, press the big Play button, and watch the notes fall. <strong>Yes — it plays the notes out loud:</strong> every note sounds on the iPad as it lands, so you can hear it first, then play it on your <strong>real piano</strong>. Turn the iPad volume up!</p>
+    </div>
+    <div class="badge">🎹 &nbsp;Turn iPad sideways on the stand</div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div><b>Pick a song</b><span>Choose below — the keyboard zooms to just the keys that song uses.</span></div></div>
+    <div class="step"><div class="step-num">2</div><div><b>Press Play up top &amp; listen</b><span>Big notes fall, each one plays out loud as it lands, and the yellow bar shouts its name.</span></div></div>
+    <div class="step"><div class="step-num">3</div><div><b>Play it on your piano</b><span>Find that same letter on your real keys (check your stickers!) and play it.</span></div></div>
+  </div>
+
+  <div class="layout">
+  <aside class="sidebar" aria-label="Song list">
+  <div class="filters" id="filters">
+    <button class="filter active" data-f="all">All Songs</button>
+    <button class="filter" data-f="taylor">Taylor Swift</button>
+    <button class="filter" data-f="ella">Ella Langley</button>
+    <button class="filter" data-f="worship">Worship</button>
+    <button class="filter" data-f="easy">Easy Starters</button>
+  </div>
+  <div class="songs" id="songs"></div>
+  </aside>
+
+  <section class="now">
+    <div class="now-head">
+      <div>
+        <div class="now-title" id="nowTitle">Amazing Grace</div>
+        <div class="now-artist" id="nowArtist">Worship Classic • Simplified learning version</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="pill" id="diffBadge">★ Easy</span>
+        <span class="pill" id="countBadge">29 notes</span>
+        <span class="pill" id="rangeBadge">Keys shown: C4 – E5</span>
+      </div>
+    </div>
+    <div class="lyric" id="lyric">Press PLAY — then play each glowing note on your real piano ♪</div>
+
+    <div class="playbar" aria-label="Play controls">
+      <button class="btn btn-play" id="playBtn">▶ &nbsp;Play Song</button>
+      <button class="btn btn-sound" id="testSoundBtn">🔊 &nbsp;Test Sound</button>
+      <button class="btn btn-ghost" id="restartBtn">↺ Restart</button>
+      <div class="sound-note"><strong>Sound is ON:</strong> the iPad plays every note out loud as it lands — hear it, then play it on your piano. No sound? Check the iPad volume buttons and the little mute switch in Control Center, then tap <strong>Test Sound</strong>.</div>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="canvas" width="1100" height="460"></canvas>
+      <div class="nowplay" id="nowPlay">
+        <div>
+          <div class="label" id="nowPlayLabel">Now play on your piano</div>
+          <div class="big" id="nowPlayNote">—</div>
+        </div>
+        <button class="continueBtn" id="continueBtn">I played it — Next ▶</button>
+        <div class="nextup" id="nextUp">Press Play to start</div>
+      </div>
+      <div class="hitline"></div>
+      <div class="zoomnote"><span id="zoomText">Zoomed to the keys this song uses — so the right keys are BIG and easy to find.</span><span id="mcNote">★ Middle C (C4) is marked on the screen, just like at lessons</span></div>
+      <div class="keyboard" id="keyboard"></div>
+    </div>
+
+    <div class="transport-dock" id="transportDock" aria-label="Big play controls">
+      <button class="dock-stop" id="dockStop"><span class="ic">■</span><span class="wd">STOP</span></button>
+      <button class="dock-start" id="dockStart"><span class="ic">⏮</span><span class="wd">START OVER</span></button>
+      <button class="dock-back" id="dockBack"><span class="ic">⏪</span><span class="wd">BACK 4 NOTES</span></button>
+      <div class="speed-stepper">
+        <button class="dock-slower" id="dockSlower"><span class="ic">−</span><span class="wd">SLOWER</span></button>
+        <div class="dock-speed"><span class="pct" id="dockSpeedPct">60%</span><span class="lbl">Speed</span></div>
+        <button class="dock-faster" id="dockFaster"><span class="ic">+</span><span class="wd">FASTER</span></button>
+      </div>
+    </div>
+
+    <div class="progress"><i id="prog"></i></div>
+    <div class="stats"><span id="statNotes">Notes: 0 / 29</span><span id="statSpeed">Speed: 60%</span><span id="statMode">Mode: Follow Along</span></div>
+
+    <div class="controls">
+      <div class="panel">
+        <h3>Practice mode</h3>
+        <div class="modes">
+          <button id="modeFollow" class="active">Follow Along<small>Notes fall and light up — keep up on your real piano. Best once you know the song a little.</small></button>
+          <button id="modeWaitNote">Wait for Me — Every Note<small>Song pauses at EVERY note. Play it on your piano, then tap the screen (or the pink button) to keep going.</small></button>
+          <button id="modeWaitPhrase">Wait for Me — Short Phrases<small>Song plays a few notes, then pauses. Play that little phrase back, then tap to continue.</small></button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Speed — slow it down to learn</h3>
+        <div class="speed-btns">
+          <button data-speed="0.35">Turtle<small>35% • slowest</small></button>
+          <button data-speed="0.6" class="active">Slow<small>60%</small></button>
+          <button data-speed="0.8">Steady<small>80%</small></button>
+          <button data-speed="1">Full Speed<small>100%</small></button>
+        </div>
+        <input type="range" id="speedRange" min="25" max="110" value="60" aria-label="Song speed">
+        <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--muted);font-size:13px"><span>Super slow</span><span id="speedLabel">60% speed</span><span>Full speed</span></div>
+        <p style="margin:12px 0 0;font-weight:700;color:var(--muted);font-size:14px;line-height:1.5">For Finley &amp; Georgia: start on <strong>Turtle + Wait for Me</strong>. When a song feels easy, speed it up a little — and try Follow Along.</p>
+        <p style="margin:10px 0 0;font-weight:700;color:var(--muted);font-size:14px;line-height:1.5">Yes, the iPad <strong>plays every note out loud</strong> as it lands, so you hear the song while you follow along — and tapping any screen key plays that note too, so you can check what it should sound like. The real playing is still you, on your piano.</p>
+      </div>
+    </div>
+
+    <div class="finish" id="finish">
+      <div class="stars">★ ★ ★</div>
+      <h2>You did it!</h2>
+      <p>You played the whole song on your real piano. Try it a little faster — or pick a new song!</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" style="background:#fff;color:#0d2b21" id="againBtn">Play It Again</button>
+        <button class="btn" style="background:transparent;color:#fff;border:2px solid #ffffff55" onclick="window.scrollTo({top:0,behavior:'smooth'})">Pick Another Song</button>
+      </div>
+    </div>
+  </section>
+  </div><!-- /.layout -->
+</div>
+
+<script>
+const NOTE_MAP={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+function midiOf(name){ const m=name.match(/^([A-G][#b]?)(\d)$/); return 12*(parseInt(m[2])+1)+NOTE_MAP[m[1]]; }
+function freq(m){ return 440*Math.pow(2,(m-69)/12); }
+const NAMES={0:'C',1:'C♯',2:'D',3:'D♯',4:'E',5:'F',6:'F♯',7:'G',8:'G♯',9:'A',10:'A♯',11:'B'};
+function noteName(m){return NAMES[m%12]+(Math.floor(m/12)-1)}
+function plainName(m){return noteName(m).replace('♯','#')}
+function isBlack(m){return [1,3,6,8,10].includes(m%12)}
+
+const SONGS=[
+{id:'amazing',title:'Amazing Grace',artist:'Worship Classic',cat:'worship',easy:true,color:'#009e8c',diff:'★ Easy',bpm:84,notes:[["G4",1,"A-"],["C5",2,"maz-"],["E5",1,"ing"],["C5",1,"Grace"],["E5",2,"how"],["D5",2,"sweet"],["C5",2,"the"],["A4",1,"sound"],["G4",2,"that"],["E4",1,"saved"],["G4",2,"a"],["C5",1,"wretch"],["C5",1,"like"],["E5",2,"me"],["D5",1,"I"],["G4",2,"once"],["G4",1,"was"],["C5",2,"lost"],["E5",1,"but"],["C5",1,"now"],["E5",2,"am"],["D5",2,"found"],["C5",2,"was"],["A4",1,"blind"],["G4",2,"but"],["E4",1,"now"],["G4",2,"I"],["D5",1,"see"],["C5",3,"."]]},
+{id:'goodness',title:'Goodness of God',artist:'Worship • CeCe Winans / Bethel',cat:'worship',easy:false,color:'#5b3dff',diff:'★★ Medium',bpm:76,notes:[["G4",1,"I"],["C5",1,"love"],["D5",1,"You"],["E5",2,"Lord"],["E5",1,"For"],["D5",1,"Your"],["C5",1,"mer-"],["D5",2,"cy"],["E5",1,"ne-"],["D5",1,"ver"],["C5",2,"fails"],["A4",2,"me"],["G4",1,"All"],["A4",1,"my"],["C5",2,"days"],["D5",1,"I've"],["E5",1,"been"],["G5",2,"held"],["E5",1,"in"],["D5",2,"Your"],["C5",3,"hands"],["E5",1,"'Cause"],["G5",1,"You"],["E5",1,"have"],["D5",1,"been"],["C5",2,"faith-"],["D5",2,"ful"]]},
+{id:'great',title:'How Great Thou Art',artist:'Worship Classic',cat:'worship',easy:true,color:'#1f8fff',diff:'★ Easy',bpm:80,notes:[["C5",1,"O"],["C5",1,"Lord"],["F5",2,"my"],["E5",1,"God"],["D5",1,"when"],["C5",1,"I"],["D5",2,"in"],["E5",2,"awe-"],["D5",1,"some"],["C5",3,"won-"],["A4",1,"der"],["C5",1,"con-"],["F5",2,"si-"],["E5",1,"der"],["D5",1,"all"],["C5",1,"the"],["D5",2,"worlds"],["E5",2,"Thy"],["D5",1,"hands"],["C5",3,"have"],["F5",1,"made"],["E5",2,"Then"],["D5",1,"sings"],["C5",2,"my"],["A4",1,"soul"],["G4",2,"my"],["C5",3,"God"]]},
+{id:'jesus',title:'Jesus Loves Me',artist:'Worship • Kids Favorite',cat:'worship',easy:true,color:'#e67e00',diff:'★ Easiest',bpm:92,notes:[["E5",1,"Je-"],["D5",1,"sus"],["C5",1,"loves"],["D5",1,"me"],["E5",1,"this"],["E5",1,"I"],["E5",2,"know"],["E5",1,"For"],["D5",1,"the"],["D5",1,"Bi-"],["D5",1,"ble"],["D5",1,"tells"],["E5",1,"me"],["G4",2,"so"],["E5",1,"Lit-"],["D5",1,"tle"],["C5",1,"ones"],["D5",1,"to"],["E5",1,"Him"],["E5",1,"be-"],["E5",2,"long"],["E5",1,"They"],["D5",1,"are"],["D5",1,"weak"],["E5",1,"but"],["D5",1,"He"],["G4",1,"is"],["C5",3,"strong"]]},
+{id:'lovestory',title:'Love Story',artist:'Taylor Swift',cat:'taylor',easy:false,color:'#ff2e7a',diff:'★★ Medium',bpm:88,notes:[["E5",1,"Ro-"],["E5",1,"me-"],["E5",1,"o"],["D5",1,"take"],["C5",1,"me"],["D5",1,"some-"],["E5",2,"where"],["E5",1,"we"],["D5",1,"can"],["C5",1,"be"],["D5",1,"a-"],["E5",3,"lone"],["E5",1,"I'll"],["F5",1,"be"],["E5",1,"wait-"],["D5",1,"ing"],["C5",1,"all"],["D5",1,"there's"],["E5",2,"left"],["E5",1,"to"],["D5",1,"do"],["C5",1,"is"],["D5",2,"run"],["E5",1,"You'll"],["F5",1,"be"],["E5",1,"the"],["D5",1,"prince"],["C5",1,"and"],["D5",1,"I'll"],["E5",1,"be"],["D5",1,"the"],["C5",3,"prin-cess"]]},
+{id:'shake',title:'Shake It Off',artist:'Taylor Swift',cat:'taylor',easy:true,color:'#cc8f00',diff:'★ Easy',bpm:96,notes:[["G4",1,"'Cause"],["A4",1,"the"],["C5",1,"play-"],["C5",1,"ers"],["A4",1,"gon-"],["G4",1,"na"],["E4",1,"play"],["E4",1,"play"],["E4",1,"play"],["E4",1,"play"],["E4",2,"play"],["G4",1,"And"],["A4",1,"the"],["C5",1,"hat-"],["C5",1,"ers"],["A4",1,"gon-"],["G4",1,"na"],["E4",1,"hate"],["E4",1,"hate"],["E4",1,"hate"],["E4",1,"hate"],["E4",2,"hate"],["G4",1,"Ba-"],["A4",1,"by"],["C5",1,"I'm"],["D5",1,"just"],["E5",1,"gon-"],["D5",1,"na"],["C5",1,"shake"],["C5",1,"shake"],["C5",1,"shake"],["C5",1,"shake"],["C5",2,"shake"],["A4",1,"I"],["C5",2,"shake"],["E5",2,"it"],["D5",3,"off"]]},
+{id:'belong',title:'You Belong With Me',artist:'Taylor Swift',cat:'taylor',easy:false,color:'#d61c7a',diff:'★★ Medium',bpm:86,notes:[["A4",1,"If"],["C5",1,"you"],["D5",1,"could"],["E5",2,"see"],["E5",1,"that"],["D5",1,"I'm"],["C5",1,"the"],["D5",2,"one"],["E5",1,"who"],["D5",1,"un-"],["C5",1,"der-"],["D5",2,"stands"],["A4",2,"you"],["C5",1,"Been"],["D5",1,"here"],["E5",2,"all"],["D5",1,"a-"],["C5",2,"long"],["D5",1,"so"],["E5",1,"why"],["D5",1,"can't"],["C5",2,"you"],["D5",3,"see"],["E5",1,"You"],["D5",1,"be-"],["C5",1,"long"],["D5",1,"with"],["C5",3,"me"]]},
+{id:'looklike',title:'You Look Like You Love Me',artist:'Ella Langley & Riley Green',cat:'ella',easy:false,color:'#009e8c',diff:'★★ Medium',bpm:84,notes:[["G4",1,"You"],["A4",1,"look"],["B4",1,"like"],["B4",1,"you"],["A4",1,"love"],["G4",2,"me"],["E4",1,"You"],["G4",1,"look"],["A4",1,"like"],["B4",1,"you"],["A4",1,"want"],["G4",2,"me"],["A4",1,"to"],["B4",1,"want"],["D5",2,"you"],["B4",1,"back"],["A4",1,"And"],["G4",1,"I"],["A4",1,"just"],["B4",2,"might"],["A4",1,"be"],["G4",1,"the"],["E4",1,"kind"],["D4",1,"of"],["E4",1,"girl"],["G4",2,"for"],["A4",1,"that"],["B4",3,"."]]},
+{id:'wind',title:"Weren't for the Wind",artist:'Ella Langley',cat:'ella',easy:true,color:'#5b3dff',diff:'★ Easy',bpm:78,notes:[["E4",1,"I"],["G4",1,"would-"],["A4",1,"n't"],["C5",2,"paint"],["D5",1,"me"],["C5",1,"a"],["A4",2,"pic-"],["G4",2,"ture"],["E4",1,"Of"],["G4",1,"a"],["A4",1,"place"],["C5",2,"that"],["D5",1,"was"],["E5",2,"so"],["D5",1,"far"],["C5",2,"a-"],["A4",2,"way"],["G4",1,"If"],["A4",1,"it"],["C5",1,"were-"],["D5",1,"n't"],["E5",1,"for"],["D5",1,"the"],["C5",3,"wind"]]}
+];
+
+// ---- Zoomed keyboard: rebuilt per song ----
+let curWhite=[], curBlacks=[];
+const kb=document.getElementById('keyboard');
+function zoomRange(song){
+  const midis=song.notes.map(n=>midiOf(n[0]));
+  let lo=Math.min.apply(null,midis), hi=Math.max.apply(null,midis);
+  while(isBlack(lo)) lo--; while(isBlack(hi)) hi++;
+  // Always anchor the zoom on Middle C (C4 = 60) when the song sits above it,
+  // so the girls can orient from a key they know. One range, used everywhere.
+  if(lo>60) lo=60;
+  return {lo:lo, hi:hi};
+}
+function buildKeyboard(song){
+  const zr=zoomRange(song), lo=zr.lo, hi=zr.hi;
+  curWhite=[]; for(let m=lo;m<=hi;m++) if(!isBlack(m)) curWhite.push(m);
+  curBlacks=[]; for(let m=lo;m<=hi;m++) if(isBlack(m)){ let a=m-1; while(isBlack(a)) a--; curBlacks.push({m:m, after:curWhite.indexOf(a)}); }
+  kb.innerHTML='';
+  curWhite.forEach(m=>{
+    const d=document.createElement('div'); d.className='wkey'; d.dataset.midi=m;
+    d.innerHTML='<span class="nm">'+noteName(m)+'</span>'+(m===60?'<span class="mc">★ Middle C</span>':'');
+    d.addEventListener('pointerdown',e=>{e.preventDefault(); demoKey(m);});
+    kb.appendChild(d);
+  });
+  curBlacks.forEach(b=>{
+    const d=document.createElement('div'); d.className='bkey'; d.dataset.midi=b.m; d.style.left=(keyCenter(b.m)*100)+'%';
+    d.innerHTML='<span class="nm">'+noteName(b.m)+'</span>';
+    d.addEventListener('pointerdown',e=>{e.preventDefault(); demoKey(b.m);});
+    kb.appendChild(d);
+  });
+  document.getElementById('rangeBadge').textContent='Keys shown: '+plainName(lo)+' – '+plainName(hi);
+  document.getElementById('zoomText').textContent='Zoomed in: the keys shown are '+plainName(lo)+' to '+plainName(hi)+' — shown BIG so they are easy to find. Find the same letters on your real piano.';
+  document.getElementById('mcNote').textContent = curWhite.indexOf(60)>=0 ? '★ Middle C (C4) is marked on the screen, just like at lessons' : 'Middle C (C4) is outside these keys — ask where it is at your next lesson';
+}
+function keyCenter(m){
+  const wi=curWhite.indexOf(m); if(wi>=0) return (wi+0.5)/curWhite.length;
+  const b=curBlacks.find(x=>x.m===m); if(b) return (b.after+1)/curWhite.length; return 0.5;
+}
+function keyEl(m){return kb.querySelector('[data-midi="'+m+'"]')}
+
+// ---- Audio: the iPad PLAYS every note out loud (Web Audio, unlocked by a tap — iPad rule) ----
+let ctx=null;
+function ensureAudio(){ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); }
+// iPads only allow sound after a tap: unlock audio on the very first touch/click anywhere.
+window.addEventListener('pointerdown',()=>ensureAudio(),{once:false});
+function playTone(m,dur){
+  dur=dur||0.9; ensureAudio(); if(!ctx) return; const t=ctx.currentTime, f=freq(m);
+  // Clear, bench-loud piano-ish tone: strong attack, triangle body + octave sparkle
+  const master=ctx.createGain(); master.gain.setValueAtTime(0,t); master.gain.linearRampToValueAtTime(.85,t+0.012); master.gain.exponentialRampToValueAtTime(.28,t+0.32); master.gain.exponentialRampToValueAtTime(.001,t+Math.max(dur,0.7));
+  const filter=ctx.createBiquadFilter(); filter.type='lowpass'; filter.frequency.value=4200;
+  [['triangle',.85,1],['sine',.35,2],['sine',.12,3]].forEach(function(pair){ const o=ctx.createOscillator(); o.type=pair[0]; o.frequency.value=f*pair[2]; const og=ctx.createGain(); og.gain.value=pair[1]; o.connect(og); og.connect(filter); o.start(t); o.stop(t+Math.max(dur,0.7)); });
+  filter.connect(master); master.connect(ctx.destination);
+}
+function demoKey(m){ playTone(m,.7); flashKey(m,250); if(waiting) continueFromWait(); }
+
+// ---- State ----
+let currentSong=SONGS[0], speed=0.6, waitMode='off', playing=false, currentBeat=-2.5, lastTs=null;
+let triggered=new Set(), hitCount=0, waiting=null, totalBeats=0, noteObjs=[], currentNote=null;
+const PHRASE=4;
+
+function loadSong(song){
+  currentSong=song; playing=false; document.getElementById('playBtn').innerHTML='▶ &nbsp;Play Song';
+  noteObjs=[]; let b=0;
+  song.notes.forEach((n,i)=>{ noteObjs.push({midi:midiOf(n[0]), start:b, dur:n[1], lyric:n[2], idx:i}); b+=n[1]; });
+  totalBeats=b; triggered=new Set(); hitCount=0; currentBeat=-2.5; waiting=null; currentNote=null;
+  buildKeyboard(song);
+  document.getElementById('nowTitle').textContent=song.title;
+  document.getElementById('nowArtist').textContent=song.artist+' • Simplified learning version';
+  document.getElementById('diffBadge').textContent=song.diff;
+  document.getElementById('countBadge').textContent=noteObjs.length+' notes';
+  document.getElementById('lyric').textContent='Press PLAY — then play each glowing note on your real piano ♪';
+  document.getElementById('finish').classList.remove('show');
+  setNowPlay(null,null);
+  updateStats(); draw();
+  document.querySelectorAll('.song').forEach(el=>el.classList.toggle('active', el.dataset.id===song.id));
+}
+function setNowPlay(note, phraseNotes){
+  const bar=document.getElementById('nowPlay'), big=document.getElementById('nowPlayNote'), label=document.getElementById('nowPlayLabel'), next=document.getElementById('nextUp');
+  bar.classList.toggle('waiting', !!waiting);
+  if(phraseNotes && phraseNotes.length){
+    label.textContent='Your turn — play this phrase on your piano';
+    big.textContent=phraseNotes.map(n=>plainName(n.midi)).join('  →  ');
+    next.textContent='Play those '+phraseNotes.length+' notes, then tap anywhere to continue';
+  } else if(note){
+    label.textContent= waiting ? 'Your turn — play this note on your piano' : 'Now play on your piano';
+    big.textContent=plainName(note.midi);
+    const nx=noteObjs[note.idx+1], nx2=noteObjs[note.idx+2];
+    next.innerHTML='Next up:<br>'+(nx?plainName(nx.midi):'—')+(nx2?' &nbsp;then&nbsp; '+plainName(nx2.midi):'');
+  } else {
+    label.textContent='Now play on your piano';
+    big.textContent='—';
+    next.textContent= playing ? 'Get ready…' : 'Press Play to start';
+  }
+}
+function updateStats(){
+  document.getElementById('statNotes').textContent='Notes: '+hitCount+' / '+noteObjs.length;
+  document.getElementById('statSpeed').textContent='Speed: '+Math.round(speed*100)+'%';
+  document.getElementById('statMode').textContent='Mode: '+(waitMode==='note'?'Wait for Me — Every Note':waitMode==='phrase'?'Wait for Me — Phrases':'Follow Along');
+  document.getElementById('prog').style.width=(totalBeats?Math.max(0,Math.min(100,(currentBeat/totalBeats)*100)):0)+'%';
+  document.getElementById('speedLabel').textContent=Math.round(speed*100)+'% speed';
+  const dp=document.getElementById('dockSpeedPct'); if(dp) dp.textContent=Math.round(speed*100)+'%';
+}
+
+// Song picker
+const songsEl=document.getElementById('songs');
+function songRangeText(s){ const ms=s.notes.map(n=>n[0]); return 'Uses '+ms[0]+' range • '+s.notes.length+' notes'; }
+function renderSongs(filter){
+  filter=filter||'all'; songsEl.innerHTML='';
+  SONGS.filter(s=>filter==='all'||s.cat===filter||(filter==='easy'&&s.easy)).forEach(s=>{
+    const zr=zoomRange(s);
+    const b=document.createElement('button'); b.className='song'+(s.id===currentSong.id?' active':''); b.dataset.id=s.id;
+    b.innerHTML='<b>'+s.title+'</b><small>'+s.artist+'</small><span class="tag" style="background:'+s.color+'">'+(s.cat==='worship'?'Worship':s.cat==='taylor'?'Taylor Swift':'Ella Langley')+' • '+s.diff+'</span><span class="range">Keys shown: '+plainName(zr.lo)+' – '+plainName(zr.hi)+'</span>';
+    b.onclick=()=>loadSong(s); songsEl.appendChild(b);
+  });
+}
+renderSongs();
+document.getElementById('filters').addEventListener('click',e=>{ if(e.target.dataset.f){ document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active')); e.target.classList.add('active'); renderSongs(e.target.dataset.f);} });
+
+// Canvas — big, high-contrast falling notes
+const canvas=document.getElementById('canvas'), c=canvas.getContext('2d');
+const COLORS=['#ff2e7a','#7c5cff','#00c2a8','#ffb800','#1f8fff','#ff7a1a','#e84393'];
+function draw(){
+  const W=canvas.width, H=canvas.height; c.clearRect(0,0,W,H);
+  c.fillStyle='#120e2e'; c.fillRect(0,0,W,H);
+  curWhite.forEach((m,i)=>{ c.fillStyle=i%2?'rgba(255,255,255,0.05)':'rgba(255,255,255,0.10)'; c.fillRect(i*(W/curWhite.length),0,W/curWhite.length,H); c.fillStyle='rgba(255,255,255,.55)'; c.font='900 17px Nunito, sans-serif'; c.textAlign='center'; c.fillText(plainName(m),(i+0.5)*(W/curWhite.length),26); });
+  const pxPerBeat=92;
+  noteObjs.forEach(n=>{
+    const yBot=H-(n.start-currentBeat)*pxPerBeat;
+    if(yBot<-30||yBot- n.dur*pxPerBeat>H+30) return;
+    const cx=keyCenter(n.midi)*W;
+    const w=isBlack(n.midi)? W/curWhite.length*0.66 : W/curWhite.length*0.92;
+    const h=Math.max(40, n.dur*pxPerBeat-8), y=yBot-h;
+    const isCurrent = currentNote===n, isWaiting = waiting && waiting.notes && waiting.notes.indexOf(n)>=0;
+    c.save();
+    if(isCurrent||isWaiting){ c.shadowColor='#ffb800'; c.shadowBlur=28; }
+    c.fillStyle= isWaiting ? '#ffb800' : COLORS[n.midi%COLORS.length];
+    c.strokeStyle='#ffffff'; c.lineWidth=4;
+    c.beginPath(); c.roundRect(cx-w/2,y,w,h,14); c.fill(); c.stroke(); c.restore();
+    c.fillStyle='#ffffff'; c.strokeStyle='rgba(0,0,0,.45)'; c.lineWidth=4; c.font='900 26px Fredoka, Nunito, sans-serif'; c.textAlign='center';
+    const label=plainName(n.midi);
+    c.strokeText(label,cx,y+h/2+9); c.fillText(label,cx,y+h/2+9);
+  });
+  const cur=[].concat(noteObjs).reverse().find(n=>currentBeat>=n.start&&currentBeat<n.start+n.dur+0.5);
+  if(cur&&playing){
+    const phrase=noteObjs.slice(Math.max(0,cur.idx-3),cur.idx+6).map(x=>x.lyric).join(' ');
+    document.getElementById('lyric').textContent='♪  '+phrase+'  ♪';
+  }
+}
+
+function flashKey(m,ms){ const el=keyEl(m); if(!el) return; el.classList.add('active'); setTimeout(()=>el.classList.remove('active'),ms||420); }
+function markNext(m){ document.querySelectorAll('.next').forEach(e=>e.classList.remove('next')); const el=keyEl(m); if(el) el.classList.add('next'); }
+function clearNext(){ document.querySelectorAll('.next').forEach(e=>e.classList.remove('next')); }
+
+function onNoteLands(n){
+  currentNote=n; playTone(n.midi, Math.max(.5, n.dur*60/currentSong.bpm/speed*0.9)); flashKey(n.midi); setNowPlay(n,null);
+  if(waitMode==='note'){
+    waiting={notes:[n], counted:false}; markNext(n.midi); setNowPlay(n,null);
+  } else {
+    hitCount++;
+    if(waitMode==='phrase' && (n.idx+1)%PHRASE===0 && n.idx!==noteObjs.length-1){
+      const phraseNotes=noteObjs.slice(n.idx-PHRASE+1, n.idx+1);
+      waiting={notes:phraseNotes, counted:true}; phraseNotes.forEach(p=>markNextKeep(p.midi)); setNowPlay(null, phraseNotes);
+    }
+  }
+  updateStats();
+}
+function markNextKeep(m){ const el=keyEl(m); if(el) el.classList.add('next'); }
+
+function continueFromWait(){
+  if(!waiting) return;
+  if(!waiting.counted) hitCount++;
+  waiting=null; clearNext(); lastTs=null;
+  if(currentNote) setNowPlay(currentNote,null);
+  document.getElementById('nowPlay').classList.remove('waiting');
+  updateStats();
+  if(hitCount>=noteObjs.length && waitMode==='note'){
+    playing=false; document.getElementById('playBtn').innerHTML='▶ &nbsp;Play Song';
+    document.getElementById('finish').classList.add('show');
+    document.getElementById('lyric').textContent='You finished “'+currentSong.title+'” — great playing!';
+  }
+}
+document.getElementById('continueBtn').addEventListener('click',e=>{ e.stopPropagation(); continueFromWait(); });
+document.getElementById('stage').addEventListener('pointerdown',e=>{ if(waiting){ /* tapping anywhere on the stage continues */ continueFromWait(); } });
+
+function loop(ts){
+  if(playing && !waiting){
+    if(lastTs==null) lastTs=ts;
+    const dt=(ts-lastTs)/1000; lastTs=ts;
+    currentBeat+=dt*(currentSong.bpm/60)*speed;
+    noteObjs.forEach(n=>{ if(!triggered.has(n.idx)&&currentBeat>=n.start){ triggered.add(n.idx); onNoteLands(n); } });
+    if(currentBeat>totalBeats+1.5){
+      playing=false; document.getElementById('playBtn').innerHTML='▶ &nbsp;Play Song';
+      document.getElementById('finish').classList.add('show');
+      document.getElementById('lyric').textContent='You finished “'+currentSong.title+'” — great playing!';
+      setNowPlay(null,null);
+    }
+    updateStats();
+  } else { lastTs=ts; }
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// Controls
+document.getElementById('playBtn').onclick=()=>{
+  ensureAudio();
+  if(playing){ playing=false; document.getElementById('playBtn').innerHTML='▶ &nbsp;Play Song'; }
+  else{
+    if(currentBeat>=totalBeats){ resetSong(); }
+    playing=true; document.getElementById('playBtn').innerHTML='❚❚ &nbsp;Pause';
+  }
+};
+// Test Sound: plays Middle C – E – G so the girls can check iPad volume before starting
+document.getElementById('testSoundBtn').onclick=(e)=>{
+  e.stopPropagation(); ensureAudio();
+  [60,64,67,72].forEach((m,i)=>setTimeout(()=>{ playTone(m,.8); flashKey(m,300); }, i*220));
+  document.getElementById('lyric').textContent='🔊 Hear that? C – E – G – C! Sound works — now press PLAY ♪';
+};
+function resetSong(){ currentBeat=-2.5; triggered=new Set(); hitCount=0; waiting=null; currentNote=null; clearNext(); document.getElementById('finish').classList.remove('show'); setNowPlay(null,null); updateStats(); }
+document.getElementById('restartBtn').onclick=()=>{ ensureAudio(); resetSong(); playing=true; document.getElementById('playBtn').innerHTML='❚❚ &nbsp;Pause'; };
+document.getElementById('againBtn').onclick=()=>document.getElementById('restartBtn').click();
+
+// ---- BIG transport dock ----
+function stopPlayback(){
+  playing=false; waiting=null; clearNext();
+  document.getElementById('playBtn').innerHTML='▶ &nbsp;Play Song';
+  document.getElementById('nowPlay').classList.remove('waiting');
+  if(currentNote) setNowPlay(currentNote,null);
+  updateStats();
+}
+document.getElementById('dockStop').onclick=()=>stopPlayback();
+document.getElementById('dockStart').onclick=()=>{ ensureAudio(); resetSong(); playing=true; document.getElementById('playBtn').innerHTML='❚❚ &nbsp;Pause'; };
+document.getElementById('dockBack').onclick=()=>{
+  if(!noteObjs.length) return;
+  // Find the last note that has started, then jump back 4 notes from it
+  let lastIdx=-1;
+  noteObjs.forEach(n=>{ if(triggered.has(n.idx)) lastIdx=Math.max(lastIdx,n.idx); });
+  if(lastIdx<0 && currentBeat>0) lastIdx=0;
+  const targetIdx=Math.max(0, lastIdx-3);
+  const target=noteObjs[targetIdx];
+  noteObjs.forEach(n=>{ if(n.idx>=targetIdx) triggered.delete(n.idx); });
+  hitCount=targetIdx;
+  waiting=null; clearNext();
+  currentBeat=target.start-1.5;
+  currentNote= targetIdx>0 ? noteObjs[targetIdx-1] : null;
+  document.getElementById('finish').classList.remove('show');
+  document.getElementById('nowPlay').classList.remove('waiting');
+  if(currentNote) setNowPlay(currentNote,null); else setNowPlay(null,null);
+  document.getElementById('lyric').textContent='Back a little — here it comes again. Get ready for '+plainName(target.midi)+' ♪';
+  lastTs=null; updateStats();
+};
+document.getElementById('dockSlower').onclick=()=>setSpeed(Math.max(0.25, Math.round((speed-0.10)*100)/100));
+document.getElementById('dockFaster').onclick=()=>setSpeed(Math.min(1.10, Math.round((speed+0.10)*100)/100));
+
+function setSpeed(v){ speed=parseFloat(v); document.getElementById('speedRange').value=Math.round(speed*100); document.querySelectorAll('[data-speed]').forEach(b=>b.classList.toggle('active',Math.abs(parseFloat(b.dataset.speed)-speed)<0.01)); updateStats(); }
+document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>setSpeed(b.dataset.speed));
+document.getElementById('speedRange').addEventListener('input',e=>{ speed=e.target.value/100; document.querySelectorAll('[data-speed]').forEach(b=>b.classList.remove('active')); updateStats(); });
+
+function setMode(m){
+  waitMode=m; waiting=null; clearNext();
+  document.getElementById('modeFollow').classList.toggle('active',m==='off');
+  document.getElementById('modeWaitNote').classList.toggle('active',m==='note');
+  document.getElementById('modeWaitPhrase').classList.toggle('active',m==='phrase');
+  if(currentNote) setNowPlay(currentNote,null);
+  updateStats();
+}
+document.getElementById('modeFollow').onclick=()=>setMode('off');
+document.getElementById('modeWaitNote').onclick=()=>setMode('note');
+document.getElementById('modeWaitPhrase').onclick=()=>setMode('phrase');
+
+loadSong(SONGS[0]);
+</script>
+</body>
+</html>

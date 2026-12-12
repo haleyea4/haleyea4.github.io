@@ -1,17 +1,27 @@
 {
-  "updatedAt": "2026-12-11T20:55:54.013647-06:00",
-  "updatedLabel": "8:55 PM",
-  "dayLabel": "Friday, Dec 11",
+  "updatedAt": "2026-12-12T05:55:51.314334-06:00",
+  "updatedLabel": "5:55 AM",
+  "dayLabel": "Saturday, Dec 12",
   "nextEvent": {
-    "title": "Lacy \u2014 Jenna's party",
-    "time": "6:00 PM",
-    "location": ""
+    "title": "Finley tournament \u2014 first match 8:00 AM",
+    "time": "8:00 AM",
+    "location": "SSAC, 501 E Swisher Rd, Corinth, TX",
+    "leaveBy": "6:40 AM"
   },
-  "moreEvents": [],
+  "moreEvents": [
+    {
+      "time": "8:00 AM",
+      "title": "G VBall Game"
+    },
+    {
+      "time": "3:00 PM",
+      "title": "Piano Recital"
+    }
+  ],
   "weather": {
-    "now": 59,
+    "now": 55,
     "cond": "Clear",
-    "high": 70,
-    "low": 41
+    "high": 74,
+    "low": 49
   }
 }

@@ -1,20 +1,15 @@
 {
-  "updatedAt": "2026-12-11T17:55:52.796200-06:00",
-  "updatedLabel": "5:55 PM",
+  "updatedAt": "2026-12-11T20:55:54.013647-06:00",
+  "updatedLabel": "8:55 PM",
   "dayLabel": "Friday, Dec 11",
   "nextEvent": {
-    "title": "Finley Volleyball Practice",
+    "title": "Lacy \u2014 Jenna's party",
     "time": "6:00 PM",
-    "location": "1United"
+    "location": ""
   },
-  "moreEvents": [
-    {
-      "time": "6:00 PM",
-      "title": "Lacy \u2014 Jenna's party"
-    }
-  ],
+  "moreEvents": [],
   "weather": {
-    "now": 62,
+    "now": 59,
     "cond": "Clear",
     "high": 70,
     "low": 41

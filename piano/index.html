@@ -51,6 +51,17 @@ h1 span{color:var(--pink)}
 .lyric{margin-top:12px;background:#fff3bf;color:#4d3800;border:2px solid #ffd43b;border-radius:14px;padding:10px 14px;font-weight:900;font-size:18px;text-align:center;min-height:52px;display:flex;align-items:center;justify-content:center}
 @media(prefers-color-scheme:dark){.lyric{background:#3a2f10;color:#ffe98a;border-color:#6b5a12}}
 
+/* PRACTICE A PART — chunk picker, right under the song title, above the stage.
+   One tap picks the part; the part then repeats until they pick the next one. */
+.chunks{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.chunks-label{font-family:"Fredoka",sans-serif;font-size:17px;white-space:nowrap}
+.chunk-btns{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.chunk-btn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;min-height:44px;line-height:1.15;text-align:left}
+.chunk-btn b{font-family:"Fredoka",sans-serif;font-size:15px;margin-right:6px}
+.chunk-btn.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.chunk-next{border:none;background:var(--purple);color:#fff;border-radius:999px;padding:7px 16px;font-weight:900;font-size:15px;min-height:44px;white-space:nowrap}
+.chunk-next:disabled{background:var(--line);color:var(--muted);cursor:default}
+
 /* No top play bar anymore — Play lives in the bottom dock, left of Stop.
    Test Sound moved into the Speed panel. */
 .btn-sound{background:#ffb800;color:#241a00;border:none;border-radius:14px;font-weight:900;font-size:16px;padding:12px 16px}
@@ -192,8 +203,14 @@ input[type=range]{width:100%;accent-color:var(--purple);height:32px}
   .pill{padding:4px 9px;font-size:11px}
   .lyric{min-height:28px;font-size:14px;padding:4px 10px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-align:center;line-height:20px}
   .stage{margin-top:6px}
-  .stage canvas{height:max(150px,calc(100vh - 420px));height:max(150px,calc(100dvh - 420px))}
-  .sheetview{height:max(150px,calc(100vh - 420px));height:max(150px,calc(100dvh - 420px))}
+  .chunks{margin-top:4px;flex-wrap:nowrap}
+  .chunks-label{font-size:14px}
+  .chunk-btns{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .chunk-btn{min-height:34px;padding:3px 11px;font-size:12.5px;white-space:nowrap}
+  .chunk-btn b{font-size:13px}
+  .chunk-next{min-height:34px;padding:3px 13px;font-size:13px}
+  .stage canvas{height:max(150px,calc(100vh - 464px));height:max(150px,calc(100dvh - 464px))}
+  .sheetview{height:max(150px,calc(100vh - 464px));height:max(150px,calc(100dvh - 464px))}
   .viewtoggle button{min-height:28px;padding:2px 10px;font-size:12px}
   .nowplay{min-height:36px;padding:4px 12px}
   .nowplay .big{font-size:26px}
@@ -221,8 +238,8 @@ input[type=range]{width:100%;accent-color:var(--purple);height:32px}
 @media (orientation:landscape) and (max-height:620px){
   h1{font-size:20px}
   .lyric{display:none}
-  .stage canvas{height:max(120px,calc(100vh - 376px));height:max(120px,calc(100dvh - 376px))}
-  .sheetview{height:max(120px,calc(100vh - 376px));height:max(120px,calc(100dvh - 376px))}
+  .stage canvas{height:max(120px,calc(100vh - 412px));height:max(120px,calc(100dvh - 412px))}
+  .sheetview{height:max(120px,calc(100vh - 412px));height:max(120px,calc(100dvh - 412px))}
   .keyboard{height:104px}
   .bkey{height:64px}
   .nowplay .big{font-size:26px}
@@ -277,6 +294,12 @@ input[type=range]{width:100%;accent-color:var(--purple);height:32px}
       </div>
     </div>
     <div class="lyric" id="lyric">Press PLAY — then play each glowing note on your real piano ♪</div>
+
+    <div class="chunks" id="chunks" aria-label="Practice a part of the song">
+      <span class="chunks-label">🎯 Practice a part:</span>
+      <div class="chunk-btns" id="chunkBtns"></div>
+      <button class="chunk-next" id="chunkNext">Next part ▶</button>
+    </div>
 
     <div class="stage" id="stage">
       <canvas id="canvas" width="1100" height="460"></canvas>
@@ -559,11 +582,77 @@ let currentSong=SONGS[0], speed=0.6, waitMode='off', playing=false, currentBeat=
 let triggered=new Set(), hitCount=0, waiting=null, totalBeats=0, noteObjs=[], currentNote=null;
 const PHRASE=4;
 
+// ---- Practice-a-part chunks: each song split at its lyric phrases, so a part
+// is one singable line. [firstNoteIdx, lastNoteIdx] inclusive, per song. ----
+const CHUNK_DEFS={
+  amazing:[[0,7],[8,13],[14,21],[22,28]],
+  goodness:[[0,3],[4,11],[12,20],[21,26]],
+  great:[[0,3],[4,10],[11,16],[17,20],[21,26]],
+  jesus:[[0,6],[7,13],[14,20],[21,27]],
+  lovestory:[[0,11],[12,22],[23,26],[27,31]],
+  shake:[[0,10],[11,21],[22,32],[33,36]],
+  belong:[[0,7],[8,12],[13,22],[23,27]],
+  looklike:[[0,5],[6,15],[16,19],[20,27]],
+  wind:[[0,7],[8,16],[17,23]]
+};
+let chunkIdx=-1; // -1 = whole song; otherwise the index into the song's chunk list
+function chunkList(){ return CHUNK_DEFS[currentSong.id]||[]; }
+function activeChunk(){ const l=chunkList(); return (chunkIdx>=0&&chunkIdx<l.length)?{start:l[chunkIdx][0],end:l[chunkIdx][1]}:null; }
+function chunkWords(a,b){
+  let t='';
+  for(let i=a;i<=b;i++){ const syl=noteObjs[i].lyric; if(syl==='.') continue; if(syl.indexOf('-')>=0) t+=syl.replace(/-/g,''); else t+=syl+' '; }
+  t=t.trim().replace(/\.$/,''); return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function renderChunks(){
+  const box=document.getElementById('chunkBtns'); box.innerHTML='';
+  const whole=document.createElement('button');
+  whole.className='chunk-btn'+(chunkIdx<0?' active':''); whole.innerHTML='<b>Whole song</b>';
+  whole.onclick=()=>selectChunk(-1);
+  box.appendChild(whole);
+  chunkList().forEach((ch,i)=>{
+    const b=document.createElement('button');
+    b.className='chunk-btn'+(chunkIdx===i?' active':'');
+    b.innerHTML='<b>Part '+(i+1)+'</b>'+chunkWords(ch[0],ch[1]);
+    b.onclick=()=>selectChunk(i);
+    box.appendChild(b);
+  });
+  const nx=document.getElementById('chunkNext');
+  nx.disabled = chunkIdx>=chunkList().length-1;
+  nx.textContent = chunkIdx<0 ? 'Start Part 1 ▶' : 'Next part ▶';
+}
+function selectionStartIdx(){ const ch=activeChunk(); return ch?ch.start:0; }
+function gotoSelectionStart(){
+  const sIdx=selectionStartIdx();
+  currentBeat = sIdx===0 ? -2.5 : noteObjs[sIdx].start-2.0;
+  triggered=new Set(); noteObjs.forEach(n=>{ if(n.idx<sIdx) triggered.add(n.idx); });
+  hitCount=sIdx; waiting=null; currentNote=null; clearNext();
+  document.getElementById('finish').classList.remove('show');
+  document.getElementById('nowPlay').classList.remove('waiting');
+  setNowPlay(null,null); updateStats(); draw();
+}
+function selectChunk(i){
+  chunkIdx=i; playing=false; setPlayBtn(false);
+  renderChunks(); gotoSelectionStart();
+  const ch=activeChunk();
+  document.getElementById('lyric').textContent = ch
+    ? '🎯 Part '+(i+1)+' of '+chunkList().length+': “'+chunkWords(ch.start,ch.end)+'” — press PLAY. It repeats until you tap Next part.'
+    : '🎯 Whole song — press PLAY when you are ready.';
+}
+document.getElementById('chunkNext').onclick=()=>{ if(chunkIdx<chunkList().length-1) selectChunk(chunkIdx+1); };
+function chunkJustFinished(){
+  // A practice part ended: in Follow Along it loops on its own (see loop());
+  // in a Wait-for-Me mode it stops here, parked back at the part's start.
+  const ch=activeChunk(); if(!ch) return;
+  playing=false; setPlayBtn(false); gotoSelectionStart();
+  document.getElementById('lyric').textContent='⭐ Part '+(chunkIdx+1)+' done! Press PLAY to practice it again — or tap Next part ▶ when it feels easy.';
+}
+
 function loadSong(song){
   currentSong=song; playing=false; setPlayBtn(false);
   noteObjs=[]; let b=0;
   song.notes.forEach((n,i)=>{ noteObjs.push({midi:midiOf(n[0]), start:b, dur:n[1], lyric:n[2], idx:i}); b+=n[1]; });
   totalBeats=b; triggered=new Set(); hitCount=0; currentBeat=-2.5; waiting=null; currentNote=null;
+  chunkIdx=-1; renderChunks();
   computeFingering(song);
   buildKeyboard(song);
   buildSheet();
@@ -680,7 +769,9 @@ function continueFromWait(){
   if(currentNote) setNowPlay(currentNote,null);
   document.getElementById('nowPlay').classList.remove('waiting');
   updateStats();
-  if(hitCount>=noteObjs.length && waitMode==='note'){
+  const chW=activeChunk(), limitW = chW ? chW.end+1 : noteObjs.length;
+  if(hitCount>=limitW && waitMode==='note'){
+    if(chW && chW.end < noteObjs.length-1){ chunkJustFinished(); return; }
     playing=false; setPlayBtn(false);
     document.getElementById('finish').classList.add('show');
     document.getElementById('lyric').textContent='You finished “'+currentSong.title+'” — great playing!';
@@ -695,7 +786,14 @@ function loop(ts){
     const dt=(ts-lastTs)/1000; lastTs=ts;
     currentBeat+=dt*(currentSong.bpm/60)*speed;
     noteObjs.forEach(n=>{ if(!triggered.has(n.idx)&&currentBeat>=n.start){ triggered.add(n.idx); onNoteLands(n); } });
-    if(currentBeat>totalBeats+1.5){
+    const ch=activeChunk();
+    if(ch && currentBeat > noteObjs[ch.end].start + noteObjs[ch.end].dur + 0.9){
+      if(waitMode==='off'){
+        gotoSelectionStart(); // the part repeats on its own until they move on
+        document.getElementById('lyric').textContent='🔁 Part '+(chunkIdx+1)+' again — practice it until it feels easy, then tap Next part ▶';
+      } else { chunkJustFinished(); }
+    }
+    else if(currentBeat>totalBeats+1.5){
       playing=false; setPlayBtn(false);
       document.getElementById('finish').classList.add('show');
       document.getElementById('lyric').textContent='You finished “'+currentSong.title+'” — great playing!';
@@ -711,12 +809,15 @@ requestAnimationFrame(loop);
 
 // Controls — Play lives in the bottom dock, left of Stop
 function setPlayBtn(on){ const b=document.getElementById('playBtn'); if(!b) return; const ic=b.querySelector('.ic'), wd=b.querySelector('.wd'); if(ic) ic.textContent= on?'❚❚':'▶'; if(wd) wd.textContent= on?'PAUSE':'PLAY'; }
-function startOver(){ ensureAudio(); resetSong(); playing=true; setPlayBtn(true); }
+// START OVER (Evan's rule): the song STOPS and goes back to the start of the
+// part being practiced — nothing moves again until PLAY is pressed.
+function startOver(){ ensureAudio(); playing=false; setPlayBtn(false); resetSong(); document.getElementById('lyric').textContent='Back to the start — press PLAY when you are ready.'; }
 document.getElementById('playBtn').onclick=()=>{
   ensureAudio();
   if(playing){ playing=false; setPlayBtn(false); }
   else{
-    if(currentBeat>=totalBeats){ resetSong(); }
+    const chP=activeChunk();
+    if(currentBeat>=totalBeats || (chP && currentBeat>noteObjs[chP.end].start+noteObjs[chP.end].dur)){ resetSong(); }
     playing=true; setPlayBtn(true);
   }
 };
@@ -726,7 +827,7 @@ document.getElementById('testSoundBtn').onclick=(e)=>{
   [60,64,67,72].forEach((m,i)=>setTimeout(()=>{ playTone(m,.8); flashKey(m,300); }, i*220));
   document.getElementById('lyric').textContent='🔊 Hear that? C – E – G – C! Sound works — now press PLAY ♪';
 };
-function resetSong(){ currentBeat=-2.5; triggered=new Set(); hitCount=0; waiting=null; currentNote=null; clearNext(); document.getElementById('finish').classList.remove('show'); setNowPlay(null,null); updateStats(); }
+function resetSong(){ gotoSelectionStart(); }
 document.getElementById('againBtn').onclick=()=>startOver();
 
 // ---- BIG transport dock ----
